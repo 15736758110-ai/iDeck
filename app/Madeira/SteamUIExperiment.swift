@@ -713,8 +713,12 @@ import UIKit
             }
             if SteamUIExperiment.steam64 {
                 let owned = madeira_cef64_hold_state() == 1
+                // 组件没装完与地址预留失败是两件事：前者不该被说成硬件不支持。
+                let installed = MadeiraConfig.get("steam64.env.MADEIRA_CEF64_SOURCE_LAYOUT") == "1"
                 prerequisites[IDeckPrerequisite.allCases.firstIndex(of: .addressSpace)!] = .init(id: .addressSpace, status: owned ? .passed : .needsAction,
-                    detail: owned ? "Steam64's native address reservations are held. Launch checks remain active." : "Steam64's required native address reservations are unavailable. Fully reopen after setup; use Return to previous environment if this device/signing layout is unsupported.")
+                    detail: owned ? "Steam64 的原生地址预留已持有，启动检查仍会继续进行。"
+                        : installed ? "Steam64 的地址预留没有拿到：请彻底关闭后重开 iDeck；若仍失败，说明这台设备或当前签名布局给不出它要求的地址区间。"
+                        : "Steam64 客户端组件还没装完（第 1 步的下载或复制中断了），地址预留尚未开始。先完成第 1 步「安装 Steam64」。")
             }
             refresh()
             lastChecked = Date()

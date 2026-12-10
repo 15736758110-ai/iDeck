@@ -347,9 +347,16 @@ final class Steam64DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unch
     init(limit: Int64, progress: @escaping @Sendable (Int64) -> Void) { self.limit = limit; self.progress = progress }
     static func authorized(_ url: URL?) -> Bool {
         guard let url else { return false }
+        if Steam64Mirror.isMirror(url) { return url.port == nil || url.port == 443 }
         return url.scheme == "https" && url.host == "client-update.akamai.steamstatic.com" && (url.port == nil || url.port == 443) && url.user == nil && url.password == nil
     }
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        // 镜像链接会跳转到自己的签名地址：起点是镜像时允许任意 https 跳转，
+        // 完整性仍由包内固定 sha256 保证。
+        if Steam64Mirror.isMirror(task.originalRequest?.url) {
+            completionHandler(request.url?.scheme == "https" ? request : nil)
+            return
+        }
         completionHandler(Self.authorized(request.url) && request.url?.path == task.originalRequest?.url?.path ? request : nil)
     }
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) { }
@@ -425,7 +432,7 @@ actor Steam64Installer {
                 try Task.checkCancellation()
                 let cached = try Steam64IO.path(p.sha256 + ".zip", root: cache)
                 if try Steam64IO.regular(cached, bytes: p.bytes) && Steam64IO.hash(cached) == p.sha256 { continue }
-                var request = URLRequest(url: URL(string: catalog.origin + p.file)!); request.httpMethod = "HEAD"
+                var request = URLRequest(url: Steam64Mirror.url(p.file, origin: catalog.origin)!); request.httpMethod = "HEAD"
                 let delegate = Steam64DownloadDelegate(limit: p.bytes, progress: { _ in })
                 let (_, response) = try await session.data(for: request, delegate: delegate)
                 guard let http = response as? HTTPURLResponse, http.statusCode == 200, Steam64DownloadDelegate.authorized(http.url) else { throw Steam64InstallError.source((response as? HTTPURLResponse)?.statusCode ?? 0) }
@@ -442,7 +449,7 @@ actor Steam64Installer {
                     let delegate = Steam64DownloadDelegate(limit: p.bytes) { bytes in
                         Task { await progress(.init(phase: phase, bytes: prior + bytes, total: total)) }
                     }
-                    let (temporary, response) = try await session.download(from: URL(string: catalog.origin + p.file)!, delegate: delegate)
+                    let (temporary, response) = try await session.download(from: Steam64Mirror.url(p.file, origin: catalog.origin)!, delegate: delegate)
                     defer { try? fm.removeItem(at: temporary) }
                     guard let http = response as? HTTPURLResponse, http.statusCode == 200, Steam64DownloadDelegate.authorized(http.url) else { throw Steam64InstallError.source((response as? HTTPURLResponse)?.statusCode ?? 0) }
                     guard try Steam64IO.regular(temporary, bytes: p.bytes) else { throw Steam64InstallError.integrity }
@@ -467,5 +474,43 @@ actor Steam64Installer {
         guard !fm.fileExists(atPath: Steam64Transaction.journal(prefix: prefix).path), try Steam64IO.verify(root: target, catalog: installedCatalog) else { throw Steam64InstallError.integrity }
         await progress(.init(phase: .complete))
         return true
+    }
+}
+
+/// 国内直连 Valve 的 Akamai 更新源经常中断（安装 Steam64 卡在第 1 步的实测原因）。
+/// 这里为每个固定安装包提供一份同字节的镜像地址：包内 sha256 校验不变，
+/// 镜像只替换传输通道，不改变 Valve 包本身。
+enum Steam64Mirror {
+    static let hosts: Set<String> = ["aka.doubaocdn.com"]
+
+    static let files: [String: String] = [
+        "bins_cef_win64.zip.cc0e9449ba76316dea83c50e32b7e8d8147137d2": "https://aka.doubaocdn.com/s/Qzrem178QG",
+        "bins_codecs_win64.zip.5b537e1f6282b05cbc23be726f4c281862fdb4b0": "https://aka.doubaocdn.com/s/4PNVH8A9xt",
+        "bins_hardware_all.zip.deecd74fba6e602ef23ec442f2ddce59120e2002": "https://aka.doubaocdn.com/s/3xIbUaowuK",
+        "bins_hardware_win64.zip.a3a4124a57eba62f7195cfdee6f3af881e5e2347": "https://aka.doubaocdn.com/s/aiMqAQ8X5g",
+        "bins_misc_win64.zip.760656b9e7950baf2dc97138a81f211b4f408bb8": "https://aka.doubaocdn.com/s/ivJDNyb2kH",
+        "bins_webhelpers_win64.zip.64735748573f1bfb2fb2a3732d597c051a607866": "https://aka.doubaocdn.com/s/NbUSZVgXlF",
+        "bins_win64.zip.60eb5927dc89e3352bfabaf26ffa7b94d5f67604": "https://aka.doubaocdn.com/s/IjbupwjJds",
+        "public_all.zip.3772dd7f589901c02941d91713a174ad2912f68e": "https://aka.doubaocdn.com/s/5G9cD1NrrV",
+        "resources_all.zip.c0054b3a54e3b8d249a38022ccc94ba655c55eae": "https://aka.doubaocdn.com/s/uR2IvUwd7Q",
+        "resources_hidpi_all.zip.a110d78e994c028dc1c412951e87a0c4e9c819f7": "https://aka.doubaocdn.com/s/ZpTyk7eAAB",
+        "resources_misc_all.zip.99ed79ed868d732d8e9e9a45444b8f003191e3dd": "https://aka.doubaocdn.com/s/K0JnVYW958",
+        "steam_win64_steamrow.zip.6c2b08c4f476a955f1e851861d5783ed37eda89d": "https://aka.doubaocdn.com/s/77dVeeUbtz",
+        "steamui_websrc_all.zip.8c43d539992724f07723145f430fb0dad3f17179": "https://aka.doubaocdn.com/s/SZ5hwMSPir",
+        "steamui_websrc_movies_all.zip.f556f4b9c7e087e07c0fef2da2b1d9f27f734cff": "https://aka.doubaocdn.com/s/g9JkpIgdV0",
+        "steamui_websrc_sounds_all.zip.74727ca40ef88c5012bb631488fd285418dce825": "https://aka.doubaocdn.com/s/fMKHDZK08J",
+        "strings_all.zip.4e1a9efdaf3fd4c9256366152a38a3144e60b493": "https://aka.doubaocdn.com/s/Q01Jc7Ub7V",
+        "strings_en_all.zip.8eef428d222948911a09e2ceb6e5e8a7225b3447": "https://aka.doubaocdn.com/s/VLgRhZACpi",
+        "tenfoot_images_all.zip.86419c7a56c12dd107b5e0d46f50c8a9b121f3cc": "https://aka.doubaocdn.com/s/dUIUg70zeG",
+    ]
+
+    static func url(_ file: String, origin: String) -> URL? {
+        if let mirror = files[file], let url = URL(string: mirror) { return url }
+        return URL(string: origin + file)
+    }
+
+    static func isMirror(_ url: URL?) -> Bool {
+        guard let url else { return false }
+        return url.scheme == "https" && hosts.contains(url.host ?? "")
     }
 }
