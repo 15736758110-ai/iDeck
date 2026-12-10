@@ -462,6 +462,7 @@ struct LibraryEntry: Codable, Identifiable {
     static var desktopEntry: LibraryEntry {
         var entry = LibraryEntry(title: "Desktop", relativePath: "windows/system32/explorer.exe", bits: 64)
         entry.id = desktopID; entry.desktop = true; entry.graphicsAPI = "Wine desktop"
+        entry.landscapeOnly = true
         return entry
     }
 
