@@ -1,0 +1,77 @@
+# 实验性：在 GitHub Actions 的 macOS Intel runner 上构建无签名 IPA。
+# 注意：公开仓库缺少运行时静态库与子模块产物，本流程主要用于暴露第一个真实卡点。
+name: macOS build (unsigned IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/macos-build.yml'
+      - 'app/Madeira/**'
+
+env:
+  MADEIRA_BUNDLE_IDENTIFIER: com.kuschqin.madeira.steamui
+  IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+
+jobs:
+  build:
+    # 免费集群上 Intel 镜像通常无需排队；若标签不可用则回退 macos-15。
+    runs-on: macos-15-intel
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - name: Environment probe
+        run: |
+          set +e
+          echo "== runner =="; sw_vers; uname -m
+          echo "== Xcode =="; xcodebuild -version
+          echo "== iOS SDK =="; xcrun --sdk iphoneos --show-sdk-path
+          echo "== Swift =="; swift --version
+          echo "== 仓库内静态库（预期为 0）=="
+          find app -name '*.a' 2>/dev/null | sort
+          echo "count=$(find app -name '*.a' 2>/dev/null | wc -l | tr -d ' ')"
+          echo "== 子模块目录 =="
+          for d in FEX wine dxmt madeira-dock; do
+            [ -d "$d" ] && echo "$d: $(ls -A "$d" | wc -l | tr -d ' ') entries" || echo "$d: missing"
+          done
+
+      - name: List schemes
+        run: |
+          set +e
+          xcodebuild -project app/Madeira.xcodeproj -list || true
+
+      - name: Build (unsigned, expect link failure without runtime libs)
+        run: |
+          set +e
+          xcodebuild -project app/Madeira.xcodeproj -scheme Madeira \
+            -configuration Debug -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" build 2>&1 | tee build.log | tail -80
+          echo "exit=${PIPESTATUS[0]}" | tee build-exit.txt
+
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          set +e
+          {
+            echo "== build exit =="; cat build-exit.txt 2>/dev/null
+            echo "== error lines =="; grep -nE "error:|ld: library|not found|No such file" build.log 2>/dev/null | head -40
+          } > diagnostics.txt
+          cat diagnostics.txt
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-diagnostics
+          path: |
+            build.log
+            diagnostics.txt
+          if-no-files-found: ignore
