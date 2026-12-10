@@ -2202,7 +2202,7 @@ struct LibraryStatus: View {
             badge("JIT", jit)
             badge("Memory+", memory)
             if jit && memory {
-                Text("Ready to play").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                Text("可以游玩").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                     .padding(.leading, 4)
             }
         }
@@ -2461,7 +2461,7 @@ struct LibraryGroupedGames<LocalCell: View>: View {
                 if search.isEmpty {
                     ContentUnavailableView("Make yourself at home", systemImage: "gamecontroller", description: Text("Copy a game's folder into Madeira › wine › drive_c with the Files app, then tap + and choose its .exe."))
                 } else {
-                    Text("No games match your search.").foregroundStyle(.secondary)
+                    Text("没有匹配搜索的游戏。").foregroundStyle(.secondary)
                 }
             }
             ForEach(groups) { group in
@@ -2612,10 +2612,10 @@ struct LibraryView: View {
         TabView(selection: Binding(get: { tab }, set: { switchTab(to: $0) })) {
             library
                 .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
-                .tabItem { Image(systemName: "square.grid.2x2.fill").accessibilityLabel("Library") }
+                .tabItem { Image(systemName: "square.grid.2x2.fill").accessibilityLabel("库") }
                 .tag(0)
             settings
-                .tabItem { Image(systemName: "gearshape.fill").accessibilityLabel("Settings") }
+                .tabItem { Image(systemName: "gearshape.fill").accessibilityLabel("设置") }
                 .tag(1)
         }
         // The system search field (Liquid Glass on iOS 26) in the title's place, left
@@ -2671,33 +2671,33 @@ struct LibraryView: View {
     @ToolbarContentBuilder private var libraryToolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                Picker("Library layout", selection: $layout) {
-                    Label("Cards", systemImage: "square.grid.2x2").tag("cards")
-                    Label("Compact cards", systemImage: "square.grid.3x3").tag("compact")
-                    Label("List", systemImage: "list.bullet").tag("list")
-                    Label("Compact list", systemImage: "list.dash").tag("compactList")
+                Picker("库布局", selection: $layout) {
+                    Label("卡片", systemImage: "square.grid.2x2").tag("cards")
+                    Label("紧凑卡片", systemImage: "square.grid.3x3").tag("compact")
+                    Label("列表", systemImage: "list.bullet").tag("list")
+                    Label("紧凑列表", systemImage: "list.dash").tag("compactList")
                 }
-                Picker("Group by", selection: $group) {
-                    Label("Last played", systemImage: "clock.arrow.circlepath").tag("played")
-                    Label("Installed", systemImage: "arrow.down.circle").tag("installed")
-                    Label("Platform", systemImage: "square.stack").tag("platform")
-                    Label("None", systemImage: "square.grid.2x2").tag("none")
+                Picker("分组方式", selection: $group) {
+                    Label("最近游玩", systemImage: "clock.arrow.circlepath").tag("played")
+                    Label("已安装", systemImage: "arrow.down.circle").tag("installed")
+                    Label("平台", systemImage: "square.stack").tag("platform")
+                    Label("无", systemImage: "square.grid.2x2").tag("none")
                 }.pickerStyle(.menu)
-                Picker("Sort by", selection: $sort) {
-                    Label("Last played", systemImage: "clock").tag("played")
-                    Label("Name", systemImage: "textformat.abc").tag("name")
-                    Label("Recently added", systemImage: "plus").tag("added")
-                    Label("Folder size", systemImage: "internaldrive").tag("size")
+                Picker("排序方式", selection: $sort) {
+                    Label("最近游玩", systemImage: "clock").tag("played")
+                    Label("名称", systemImage: "textformat.abc").tag("name")
+                    Label("最近添加", systemImage: "plus").tag("added")
+                    Label("文件夹大小", systemImage: "internaldrive").tag("size")
                 }
-            } label: { Label("Library options", systemImage: "line.3.horizontal.decrease") }
+            } label: { Label("库选项", systemImage: "line.3.horizontal.decrease") }
         }
-        ToolbarItem(placement: .topBarTrailing) { Button { browser = true } label: { Label("Add executable", systemImage: "plus") } }
+        ToolbarItem(placement: .topBarTrailing) { Button { browser = true } label: { Label("添加程序", systemImage: "plus") } }
     }
     @ToolbarContentBuilder private var settingsToolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Button(action: enableJIT) {
                 HStack(spacing: 6) {
-                    Text("Enable JIT")
+                    Text("启用 JIT")
                     Image(systemName: "bolt.fill").accessibilityHidden(true)
                 }
             }
@@ -2725,11 +2725,11 @@ struct LibraryView: View {
             }
             if settingsShow("diagnostics", "extended logging", "logging", "log") {
                 Section {
-                    Toggle("Extended logging", isOn: $input.diagnostics)
-                } header: { Text("Diagnostics") }
+                    Toggle("扩展日志", isOn: $input.diagnostics)
+                } header: { Text("诊断") }
             }
             if settingsShow("pointer", "mouse", "cursor", "touch", "trackpad", "sensitivity") {
-                Section("Pointer") { LibraryPointerSettings() }
+                Section("指针") { LibraryPointerSettings() }
             }
             if MadeiraConfig.flag("MADEIRA_RUNTIME_SETTINGS") {
                 if settingsShow("display", "refresh", "rate", "ProMotion", "120 Hz") { DisplayRateSettings() }
@@ -2744,17 +2744,17 @@ struct LibraryView: View {
             if settingsShow("saves", "backup", "restore", "save games") { SavesSection() }
             if settingsShow("appearance", "liquid metal", "metal", "glass") {
                 Section {
-                    Toggle("Liquid metal", isOn: $liquidMetal.on)
-                } header: { Text("Appearance") } footer: {
+                    Toggle("液态金属", isOn: $liquidMetal.on)
+                } header: { Text("外观") } footer: {
                     Text("Flowing chrome on the bars and the Desktop button. Off, they use the system's Liquid Glass.")
                 }
             }
             if settingsShow("interface", "developer") {
                 Section {
-                    Toggle("Use developer interface", isOn: Binding(get: { developerUI }, set: { on in
+                    Toggle("使用开发者界面", isOn: Binding(get: { developerUI }, set: { on in
                         developerUI = on; FrontendChoice.choose(new: !on); restartNotice = true
                     }))
-                } header: { Text("Interface") } footer: {
+                } header: { Text("界面") } footer: {
                     Text("The developer interface is Madeira's original diagnostic screen. The change applies after Madeira restarts.")
                 }
             }
@@ -2774,7 +2774,7 @@ struct LibraryView: View {
                     MadeiraCredit(name: "spitefulowl", handle: "spitefulowl", role: "Wine and FEX runtime fixes, DXMT texture and memory fixes, audio, the swap tier, and library launch options")
                     MadeiraCredit(name: "meshoklv", handle: "meshoklv", role: "Controller fixes for games that ship their own XInput or need focus, touch taps that stay off the mouse, and a crash-guard fix")
                     MadeiraCredit(name: "TheHadesc", handle: "TheHadesc", role: "Madeira Dock starts for games whose Steam launch entries do not start at zero, and a touch gamepad that survives the in-game keyboard")
-                } header: { Text("Credits") } footer: {
+                } header: { Text("致谢") } footer: {
                     Text("Madeira is built on Wine, FEX-Emu, DXMT by Feifan He (3Shain) with the Direct3D 9 frontend by David Acevedo (dacevedo12), rpmalloc by Mattias Jansson, StikDebug, StikJIT and idevice. Thank you to everyone who contributes to these projects.")
                 }
             }
@@ -2806,7 +2806,7 @@ struct LibraryView: View {
                             // On the chrome's middle band (dark, or light in light mode), with a soft
                             // halo of the other tone for the moments a highlight passes under it.
                             let light = colorScheme == .light
-                            Label("Desktop", systemImage: "desktopcomputer")
+                            Label("桌面", systemImage: "desktopcomputer")
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(light ? .black : .white)
                                 .shadow(color: (light ? Color.white : .black).opacity(0.75), radius: 2.5)
                                 .padding(.horizontal, 14).frame(minHeight: 44)
@@ -2815,7 +2815,7 @@ struct LibraryView: View {
                                 // glyphs took a tap (the plain fill's Capsule did).
                                 .contentShape(Capsule())
                         } else {
-                            Label("Desktop", systemImage: "desktopcomputer")
+                            Label("桌面", systemImage: "desktopcomputer")
                                 .font(.subheadline.weight(.medium)).padding(.horizontal, 14).frame(minHeight: 44)
                                 .background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
                         }
@@ -2995,9 +2995,9 @@ struct ExecutableBrowser: View {
                     }
                 }
             }
-            if files.isEmpty && error == nil { Text("No executables here. Copy files into Madeira/wine/drive_c using Files.").foregroundStyle(.secondary) }
+            if files.isEmpty && error == nil { Text("这里没有可执行文件。用「文件」把程序拷进 Madeira/wine/drive_c。").foregroundStyle(.secondary) }
         }.navigationTitle(folder.lastPathComponent)
-        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } } }
         .task {
             do {
                 // ml1163: .bat and .cmd files are listed too (they run through cmd.exe).
@@ -3136,9 +3136,9 @@ struct LibraryDetail: View {
                                     // Enabling JIT can take seconds with nothing else on screen.
                                     if model.startingJIT == entry.id {
                                         ProgressView().tint(.white)
-                                        Text("Starting JIT").fontWeight(.semibold)
+                                        Text("正在启动 JIT").fontWeight(.semibold)
                                     } else {
-                                        Image(systemName: "play.fill"); Text("Play").fontWeight(.semibold)
+                                        Image(systemName: "play.fill"); Text("开始游戏").fontWeight(.semibold)
                                     }
                                 }.frame(minWidth: 100, minHeight: 30)
                             }
@@ -3153,10 +3153,10 @@ struct LibraryDetail: View {
                                 }.clipped()
                         )
                 }
-                if entry.desktop != true { Section("Library details") {
+                if entry.desktop != true { Section("库详情") {
                     TextField("Title", text: $entry.title)
-                    Button("Find on Steam", systemImage: "magnifyingglass") { findCover = true }
-                    Button("Choose cover image", systemImage: "photo") { importCover = true }
+                    Button("在 Steam 上查找", systemImage: "magnifyingglass") { findCover = true }
+                    Button("选择封面图", systemImage: "photo") { importCover = true }
                     if entry.coverFile != nil { Button((entry.steamAppID ?? entry.steamID) != nil ? "Use Steam artwork" : "Remove cover image") { entry.coverFile = nil } }
                 } }
                 // A Steam game's cloud saves, then how it starts, under its library
@@ -3170,7 +3170,7 @@ struct LibraryDetail: View {
                     // ml1172: this device's choices (ResolutionChoices), grouped.
                     let groups = ResolutionChoices.groups()
                     let metalFX = ResolutionChoices.metalFX(in: groups)
-                    Picker("Resolution", selection: $entry.resolution) {
+                    Picker("分辨率", selection: $entry.resolution) {
                         ForEach(groups, id: \.title) { group in
                             Section(group.title) {
                                 ForEach(group.choices, id: \.value) { Text($0.label).tag($0.value) }
@@ -3185,27 +3185,27 @@ struct LibraryDetail: View {
                             Text(saved.label).tag(entry.resolution)
                         }
                     }
-                    Picker("Aspect & scaling", selection: Binding(get: { entry.displayMode.rawValue }, set: { entry.display = $0 })) {
+                    Picker("画面比例与缩放", selection: Binding(get: { entry.displayMode.rawValue }, set: { entry.display = $0 })) {
                         ForEach(DisplayMode.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) }
                     }
                     if UIDevice.current.userInterfaceIdiom == .phone {
-                        Toggle("Lock landscape during play", isOn: Binding(get: { entry.landscapeOnly == true }, set: { entry.landscapeOnly = $0 ? true : nil }))
+                        Toggle("游玩时锁定横屏", isOn: Binding(get: { entry.landscapeOnly == true }, set: { entry.landscapeOnly = $0 ? true : nil }))
                     }
                     // Every setting here is the Desktop's too: its programs present through
                     // the same path, and its launch applies them like a game's
                     // (applyEnvironment, gameConfigText). check-frontend holds the parity.
-                    Picker("MetalFX upscaling", selection: $entry.metalFXUpscale) {
-                        Text("Off").tag(Double?.none)
+                    Picker("MetalFX 放大", selection: $entry.metalFXUpscale) {
+                        Text("关").tag(Double?.none)
                         Text("1.5×").tag(Double?.some(1.5))
                         Text("2×").tag(Double?.some(2))
                     }
                     FPSChoice(mode: $entry.fpsMode)
-                    Toggle("Frame generation (experimental)", isOn: Binding(get: { entry.frameGeneration ?? false }, set: { entry.frameGeneration = $0 ? true : nil }))
+                    Toggle("帧生成（实验性）", isOn: Binding(get: { entry.frameGeneration ?? false }, set: { entry.frameGeneration = $0 ? true : nil }))
                     if entry.frameGeneration == true {
                         Text("Shows a MetalFX-generated frame between every two rendered frames: twice the frames on screen, at the cost of GPU time, some latency and artifacts at edges and on the HUD. FPS limits do not apply while it is on.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                } header: { Text("Display") } footer: {
+                } header: { Text("显示") } footer: {
                     Text("MetalFX upscaling renders at the resolution above and scales the picture up with Apple's MetalFX spatial scaler before it reaches the screen (Direct3D 11 and 12 programs). Use it with a small resolution for frame rate.")
                 }
                 // ml1163: how the program starts. Not for the Desktop entry, nor for a Steam
@@ -3213,19 +3213,19 @@ struct LibraryDetail: View {
                 // there these choices would do nothing.
                 if entry.usesLaunchOptions {
                     Section {
-                        Picker("Start", selection: Binding(get: { entry.runsInDesktop ? "desktop" : "direct" }, set: {
+                        Picker("启动", selection: Binding(get: { entry.runsInDesktop ? "desktop" : "direct" }, set: {
                             entry.launchMode = $0 == "desktop" ? "desktop" : nil
                         })) {
-                            Text("Directly").tag("direct")
-                            Text("In the Wine desktop").tag("desktop")
+                            Text("直接").tag("direct")
+                            Text("在 Wine 桌面中").tag("desktop")
                         }
                         TextField("Working folder (default: the program's folder)", text: Binding(get: { entry.workingDirectory ?? "" }, set: {
                             entry.workingDirectory = $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0
                         })).autocorrectionDisabled().textInputAutocapitalization(.never).font(.body.monospaced())
-                        Toggle("Start Windows services first", isOn: Binding(get: { entry.startServices == true }, set: {
+                        Toggle("先启动 Windows 服务", isOn: Binding(get: { entry.startServices == true }, set: {
                             entry.startServices = $0 ? true : nil
                         }))
-                    } header: { Text("Launch") } footer: {
+                    } header: { Text("启动") } footer: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Directly: the game is Wine's first program, with no desktop; small windows such as launchers and message boxes are drawn over the game, a window drawn without DirectX that fills the screen is not. In the Wine desktop: the game starts inside the Wine desktop at the Resolution above, where every window shows.")
                             Text("The working folder is a C:\\ path, for example C:\\Games\\Some Game. Start Windows services first is for launchers that need them (Steam-style COM); Madeira writes a batch file for it in C:\\madeira-games.")
@@ -3248,38 +3248,38 @@ struct LibraryDetail: View {
                         // the services batch, what starts the program).
                         Text(entry.commandPreview)
                             .font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
-                    } header: { Text("Launch arguments") } footer: {
+                    } header: { Text("启动参数") } footer: {
                         Text("Passed to the program on every start; the line above is the command that runs. The flags add or remove themselves; the renderer flags exclude each other, as do -windowed and -fullscreen.")
                     }
                 }
                 Section {
-                    Toggle("Reduced-precision x87", isOn: $entry.reducedX87)
+                    Toggle("降精度 x87", isOn: $entry.reducedX87)
                     // Exported for this game only when chosen (applyEnvironment).
                     // madeira-bcd: AVX, NVIDIA and Wine's C++ runtime are LibraryPrefs, which
                     // BCDLaunch exports.
-                    Toggle("AVX and AVX2", isOn: Binding(get: { bcd.avx }, set: { on in
+                    Toggle("AVX 与 AVX2", isOn: Binding(get: { bcd.avx }, set: { on in
                         bcd.avx = on; LibraryPrefs.setAVX(on, for: entry.windowsPath)
                     }))
                     // Exported for this game only when chosen (applyEnvironment).
-                    Picker("CPU cores reported", selection: Binding(get: { entry.cpuCount ?? 0 }, set: { entry.cpuCount = $0 == 0 ? nil : $0 })) {
-                        Text("Automatic").tag(0)
+                    Picker("上报的 CPU 核心数", selection: Binding(get: { entry.cpuCount ?? 0 }, set: { entry.cpuCount = $0 == 0 ? nil : $0 })) {
+                        Text("自动").tag(0)
                         ForEach([1, 2, 4, 6], id: \.self) { Text("\($0)").tag($0) }
                     }
-                    Picker("D3D9 anisotropic filtering", selection: Binding(get: { entry.anisotropyLimit ?? 0 }, set: { entry.anisotropyLimit = $0 == 0 ? nil : $0 })) {
-                        Text("Application default").tag(0)
+                    Picker("D3D9 各向异性过滤", selection: Binding(get: { entry.anisotropyLimit ?? 0 }, set: { entry.anisotropyLimit = $0 == 0 ? nil : $0 })) {
+                        Text("应用默认").tag(0)
                         ForEach([1, 2, 4, 8], id: \.self) { Text("Up to \($0)×").tag($0) }
                     }
-                    Toggle("Report an NVIDIA GPU", isOn: Binding(get: { bcd.nvidia }, set: { on in
+                    Toggle("上报为 NVIDIA GPU", isOn: Binding(get: { bcd.nvidia }, set: { on in
                         bcd.nvidia = on; LibraryPrefs.setNvidia(on, for: entry.windowsPath)
                     }))
-                    Toggle("Wine's C++ runtime", isOn: Binding(get: { bcd.wineVCRT }, set: { on in
+                    Toggle("Wine 的 C++ 运行库", isOn: Binding(get: { bcd.wineVCRT }, set: { on in
                         bcd.wineVCRT = on; LibraryPrefs.setWineVCRT(on, for: entry.windowsPath)
                     }))
                     // Fastsync-only switches: shown for every game, usable only while
                     // Settings › Sync engine is Fastsync.
                     Group {
-                        Toggle("Fast synchronization", isOn: Binding(get: { entry.fastSync ?? true }, set: { entry.fastSync = $0 }))
-                        Toggle("Fast semaphore waits (experimental)",
+                        Toggle("快速同步", isOn: Binding(get: { entry.fastSync ?? true }, set: { entry.fastSync = $0 }))
+                        Toggle("快速信号量等待（实验性）",
                                isOn: Binding(get: { entry.semaphoreFastPath ?? false }, set: { entry.semaphoreFastPath = $0 }))
                     }
                     .disabled(syncEngine != .fastsync)
@@ -3287,21 +3287,21 @@ struct LibraryDetail: View {
                         Text("Fast synchronization and fast semaphore waits are Fastsync options. Choose Fastsync in Settings › Memory & sync to use them.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                } header: { Text("Compatibility & performance") } footer: {
+                } header: { Text("兼容性与性能") } footer: {
                     Text("Reduced-precision x87 can make older games faster at some cost in accuracy; it is off by default. Turn on AVX and AVX2 (off by default, 64-bit games) when a game built for AVX processors quits at start with an illegal instruction (c000001d); FEX then emulates AVX, which is slower. Report an NVIDIA GPU is for games that stop with \"no graphics card\" or \"failed to get GPU driver info\". Wine's C++ runtime replaces Microsoft's concrt140/msvcp140_* for a game that crashes right after loading them. With Fastsync, fast synchronization (on by default) handles events without a server round trip, and fast semaphore waits (off by default) does the same for semaphores. Settings apply to the next launch; a precision change may still require restarting Madeira.")
                 }
-                Section("On screen") {
-                    Toggle("Performance overlay", isOn: $entry.performance)
-                    Toggle("Live logs", isOn: $entry.liveLogs)
-                    Toggle("Touch controls", isOn: $entry.touchControls)
+                Section("屏幕控件") {
+                    Toggle("性能浮层", isOn: $entry.performance)
+                    Toggle("实时日志", isOn: $entry.liveLogs)
+                    Toggle("触摸控件", isOn: $entry.touchControls)
                     if GamepadInput.keyboardMouseAvailable {
                         ControllerModeChoice(mode: $entry.controllerMode)
                         if entry.controllerMode == "keys" {
                             NavigationLink("Controller binds") {
                                 Form { ControllerBindsPage(binds: $entry.controllerBinds, mouseVertical: $entry.padMouseVertical) }
-                                    .navigationTitle("Controller binds")
+                                    .navigationTitle("手柄按键")
                                     .toolbar {
-                                        Button("Reset") { entry.controllerBinds = nil; entry.padMouseVertical = nil }
+                                        Button("重置") { entry.controllerBinds = nil; entry.padMouseVertical = nil }
                                             .disabled(entry.controllerBinds == nil && entry.padMouseVertical == nil)
                                     }
                             }
@@ -3334,7 +3334,7 @@ struct LibraryDetail: View {
                     } label: {
                         LabeledContent("This game's config", value: Self.configSummary(bcd.configText))
                     }
-                } header: { Text("Advanced") } footer: {
+                } header: { Text("高级") } footer: {
                     Text("Lines in madeira.cfg's format for this game only. A key set here wins over madeira.cfg wherever the runtime reads it, env.NAME lines are exported after madeira.cfg's, and dxmt options are added to madeira.cfg's. Applies from the next start.")
                 }
                 // A link that starts this game from a Home Screen icon (SavesAndShortcuts.swift).
@@ -3347,7 +3347,7 @@ struct LibraryDetail: View {
                             Label(copiedLink ? "Link copied" : "Copy Home Screen shortcut link",
                                   systemImage: copiedLink ? "checkmark" : "link")
                         }
-                    } header: { Text("Home Screen") } footer: {
+                    } header: { Text("主屏幕") } footer: {
                         Text("In the Shortcuts app: new shortcut, Open URLs, paste the link, then Share › Add to Home Screen.")
                     }
                 }
@@ -3357,31 +3357,31 @@ struct LibraryDetail: View {
                         if entry.startsSteamGameDirectly, !entry.launchArguments.isEmpty {
                             Text(entry.launchArguments).font(.caption.monospaced()).textSelection(.enabled)
                         }
-                    } header: { Text("Executable") } footer: {
+                    } header: { Text("可执行文件") } footer: {
                         Text(entry.startsSteamGameDirectly
                              ? "The game starts this program directly, without Steam."
                              : "Valve's client starts the game's default Steam launch option from this folder.")
                     }
                 } else if entry.desktop != true {
-                    Section("Executable") { Text(entry.windowsPath).font(.caption.monospaced()).textSelection(.enabled) }
-                    Section { Button("Remove from library", role: .destructive) { remove = true } }
+                    Section("可执行文件") { Text(entry.windowsPath).font(.caption.monospaced()).textSelection(.enabled) }
+                    Section { Button("从库中移除", role: .destructive) { remove = true } }
                 }
                 // madeira-bcd: always last, for every entry, the Desktop too (GameRecommendationsApply.swift).
                 Section {
-                    Button("Reset to Recommended", systemImage: "arrow.counterclockwise") { confirmReset = true }
+                    Button("恢复为推荐设置", systemImage: "arrow.counterclockwise") { confirmReset = true }
                         .confirmationDialog(GameRecommendations.question(recommended, desktop: entry.desktop == true),
                                             isPresented: $confirmReset, titleVisibility: .visible) {
-                            Button("Reset", role: .destructive) { resetToRecommended() }
+                            Button("重置", role: .destructive) { resetToRecommended() }
                         }
                 } footer: {
                     Text(GameRecommendations.note(recommended, desktop: entry.desktop == true))
                 }
                 if let error { Section { Text(error).foregroundStyle(.red) } }
             }
-            .navigationTitle("Game details").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("游戏详情").navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.regularMaterial, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { model.save(entry); dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { model.save(entry); dismiss() } } }
             .sheet(isPresented: $findCover) { SteamSearchView(query: entry.title) { match in entry.steamID = match.id; entry.title = match.name; entry.coverFile = nil } }
             .fileImporter(isPresented: $importCover, allowedContentTypes: [.image]) { result in
                 do {
@@ -3398,7 +3398,7 @@ struct LibraryDetail: View {
                 } catch { self.error = error.localizedDescription }
             }
             .confirmationDialog("Remove this library entry? Your executable and saves stay in drive_c.", isPresented: $remove, titleVisibility: .visible) {
-                Button("Remove", role: .destructive) { leaving = true; model.remove(entry.id); dismiss() }
+                Button("移除", role: .destructive) { leaving = true; model.remove(entry.id); dismiss() }
             }
             .task {
                 if entry.graphicsAPI == nil, entry.desktop != true, let url = try? LibraryModel.executable(entry.relativePath) { entry.graphicsAPI = LibraryModel.graphicsImports(url) }
@@ -3448,7 +3448,7 @@ struct LibraryGameConfigEditor: View {
                 Text("One key = value per line, as in madeira.cfg; lines starting with # are comments. Examples: fence-chain = 6, dxmt = d3d11.mipClampBC=1, env.FEX_MULTIBLOCK = 1.")
             }
         }
-        .navigationTitle("This game's config").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("此游戏的配置").navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -3475,9 +3475,9 @@ struct SteamSearchView: View {
                         }
                     }
                 }
-            }.navigationTitle("Find on Steam")
+            }.navigationTitle("在 Steam 上查找")
             .searchable(text: $query, prompt: "Title").onSubmit(of: .search) { submitted = query }
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } }
             .onAppear { submitted = query }
             .task(id: submitted) {
                 guard !submitted.trimmingCharacters(in: .whitespaces).isEmpty else { return }
@@ -3518,7 +3518,7 @@ struct ControllerBindsPage: View {
             }
         }
         if effective("RS").stickKeys == nil {
-            Section("Right stick as mouse") {
+            Section("右摇杆当鼠标") {
                 LabeledContent("Vertical speed") {
                     HStack {
                         Slider(value: Binding(get: { mouseVertical ?? 1 }, set: { mouseVertical = abs($0 - 1) < 0.01 ? nil : $0 }), in: 0.25...1.5, step: 0.05)
@@ -3530,7 +3530,7 @@ struct ControllerBindsPage: View {
             }
         }
         Section {
-            Button("Reset all to defaults", role: .destructive) { reset() }
+            Button("全部恢复默认", role: .destructive) { reset() }
                 .disabled(!changed)
             Text("Defaults: left stick WASD, right stick mouse, RT and LT click, D-pad arrows, A Space, B Ctrl, X E, Y R, LB Q, RB F, L3 Shift, R3 C, Start Esc, Select Tab. A touch control's own controller binding (control editor) applies when a row is at its default.")
                 .font(.caption).foregroundStyle(.secondary)
@@ -3587,7 +3587,7 @@ struct ControllerBindsPage: View {
                 }
                 if changed {
                     Divider()
-                    Button("Default") { binds?[name] = nil; if binds?.isEmpty == true { binds = nil } }
+                    Button("默认") { binds?[name] = nil; if binds?.isEmpty == true { binds = nil } }
                 }
             } label: {
                 HStack(spacing: 6) {
@@ -3706,11 +3706,11 @@ struct ControllerModeChoice: View {
     @Binding var mode: String?
     var body: some View {
         LabeledContent("Controller") {
-            Picker("Controller", selection: Binding(get: { mode ?? "" }, set: { mode = $0.isEmpty ? nil : $0 })) {
-                Text("Game's own support").tag("")
-                Text("XInput and Windows.Gaming.Input").tag("wgi")
-                Text("XInput and DirectInput").tag("dinput")
-                Text("Keyboard and mouse").tag("keys")
+            Picker("手柄", selection: Binding(get: { mode ?? "" }, set: { mode = $0.isEmpty ? nil : $0 })) {
+                Text("游戏自带支持").tag("")
+                Text("XInput 与 Windows.Gaming.Input").tag("wgi")
+                Text("XInput 与 DirectInput").tag("dinput")
+                Text("键盘与鼠标").tag("keys")
             }.pickerStyle(.menu).labelsHidden()
         }
     }
@@ -3772,12 +3772,12 @@ struct LaunchFlagChips: View {
 struct FPSChoice: View {
     @Binding var mode: Int
     var body: some View {
-        HStack { Text("FPS limit"); Spacer(); Picker("FPS limit", selection: $mode) {
+        HStack { Text("帧率上限"); Spacer(); Picker("帧率上限", selection: $mode) {
             // 30 needs DXMT's 30 FPS cap (ProMotionIntent.has30Cap); a saved 30 stays selectable.
             if ProMotionIntent.has30Cap || mode == 3 { Text("30 FPS").tag(3) }
             // 40 needs DXMT's 40 FPS cap and a 120 Hz panel (ProMotionIntent.has40Cap).
             if ProMotionIntent.has40Cap || mode == 4 { Text("40 FPS").tag(4) }
-            Text("60 FPS").tag(1); Text("Display maximum").tag(0); Text("Uncapped").tag(2)
+            Text("60 FPS").tag(1); Text("显示上限").tag(0); Text("不限帧").tag(2)
         }.labelsHidden().pickerStyle(.menu) }
     }
 }
@@ -3790,12 +3790,12 @@ struct DisplayRateSettings: View {
 
     var body: some View {
         Section {
-            Toggle("Hold the display at its maximum rate", isOn: Binding(get: { hold }, set: { on in
+            Toggle("让屏幕保持最高刷新率", isOn: Binding(get: { hold }, set: { on in
                 hold = on
                 MadeiraConfig.set("env.MADEIRA_PROMOTE", on ? "1" : nil)
                 LogStore.shared.log("[runtime-settings] promote=\(on ? 1 : 0)")
             }))
-        } header: { Text("Display") } footer: {
+        } header: { Text("显示") } footer: {
             Text("Off by default. On a 120 Hz display, keeps the panel at 120 Hz during a game's 60 FPS limit so a frame that misses one refresh waits 8 ms instead of 17 ms. Uses more power.")
         }
     }
@@ -3927,7 +3927,7 @@ struct RuntimeMemorySyncSettings: View {
                      zero: "Automatic", label: Self.gb)
             mbPicker("Swap tier", key: "swap-mb", value: $swapMB, choices: Self.swapChoices,
                      zero: "Off", label: Self.gb)
-            Picker("Swap coverage", selection: Binding(get: { coverage }, set: { mode in
+            Picker("交换覆盖", selection: Binding(get: { coverage }, set: { mode in
                 coverage = mode; changed = true
                 // With swap-mode = 2 no key means broad, so classic is written out.
                 MadeiraConfig.set("env.MADEIRA_SWAP_COVERAGE", mode.isEmpty ? (Self.swapModeBroad ? "classic" : nil) : mode)
@@ -3937,14 +3937,14 @@ struct RuntimeMemorySyncSettings: View {
                 if !Self.coverageChoices.contains(where: { $0.0 == coverage }) { Text(coverage).tag(coverage) }
             }
             .disabled(swapMB == 0)
-            Picker("Sync engine", selection: Binding(get: { engine }, set: { choice in
+            Picker("同步引擎", selection: Binding(get: { engine }, set: { choice in
                 engine = choice; changed = true
                 SyncEngine.apply(choice)
                 LogStore.shared.log("[runtime-settings] sync-engine=\(choice.rawValue)")
             })) {
                 ForEach(SyncEngine.allCases) { Text($0.label).tag($0) }
             }
-            Toggle("Eco mode", isOn: Binding(get: { eco }, set: { on in
+            Toggle("节能模式", isOn: Binding(get: { eco }, set: { on in
                 eco = on; changed = true
                 MadeiraConfig.set("eco", on ? "1" : nil)
                 LogStore.shared.log("[runtime-settings] eco=\(on ? 1 : 0)")
@@ -3952,7 +3952,7 @@ struct RuntimeMemorySyncSettings: View {
             Button { open(.allSettings) } label: {
                 Label("All settings (\(ConfigCatalog.generated.count - Self.featuredKeys.count) more)", systemImage: "slider.horizontal.3")
             }
-        } header: { Text("Memory & sync") } footer: {
+        } header: { Text("内存与同步") } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("JIT pool is the memory reserved at launch for translated x86 code (256 to 1152 MB; below 512 MB, large games can run out of room for it).")
                 Text("Video memory is how much graphics memory games are told they have. Automatic sizes it from the memory free at launch. Too high can get Madeira closed for using too much memory; too low makes games keep reloading textures.")
@@ -3980,8 +3980,8 @@ struct LibraryPointerSettings: View {
         })
     }
     var body: some View {
-        Picker("Pointer mode", selection: mode) {
-            Text("Absolute").tag("absolute"); Text("Relative").tag("relative"); Text("Touch").tag("touch")
+        Picker("指针模式", selection: mode) {
+            Text("绝对").tag("absolute"); Text("相对").tag("relative"); Text("触屏").tag("touch")
         }.pickerStyle(.segmented)
         Text(input.touchMode ? "Tap the screen to position and click. Hold and move to drag. Two fingers: right click or scroll."
              : (input.relative ? "Drag to send relative mouse movement for mouse-look. Tap to click." : "Drag the pointer like a trackpad. Tap to click."))
@@ -4039,7 +4039,7 @@ struct LibraryFloatingItem: View {
                     Image(systemName: "line.3.horizontal").font(.title3.weight(.semibold)).frame(width: 48, height: 48)
                 }.buttonStyle(.plain).modifier(LibraryPillGlass())
                     .opacity(faded && drag == .zero && !model.menu ? 0.3 : 1)
-                    .accessibilityLabel("Game menu").accessibilityHint("Drag to move")
+                    .accessibilityLabel("游戏菜单").accessibilityHint("Drag to move")
             } else { LibraryMetrics().accessibilityHint("Drag to move") }
         }
         .frame(maxWidth: isMenu ? 48 : max(48, min(390, viewport.width - insets.leading - insets.trailing - 16)))
@@ -4157,7 +4157,7 @@ struct LibraryHUD: View {
                 Text(entry.title).font(.title2.bold()).multilineTextAlignment(.center)
                 if dockStart.failure == nil { ProgressView().tint(.white) }
                 if let failure = dockStart.failure {
-                    Text("Madeira Dock stopped").font(.headline)
+                    Text("Madeira Dock 已停止").font(.headline)
                     Text(failure).font(.caption).multilineTextAlignment(.center).frame(maxWidth: 360)
                 } else if dockStart.active {
                     // What the Dock start is waiting for, from the host's report, and what it
@@ -4198,7 +4198,7 @@ struct LibraryHUD: View {
                     }
                 }
                 if model.launchSlow && !dockStart.holding {
-                    Button("Show game view") { model.showGameView(reason: "button") }.frame(minHeight: 44)
+                    Button("显示游戏画面") { model.showGameView(reason: "button") }.frame(minHeight: 44)
                 }
                 if showLogs && !sideLogs {
                     LibraryLiveLogs().frame(maxWidth: 550).frame(height: compact ? 90 : 120).clipped()
@@ -4254,13 +4254,13 @@ struct LibraryHUD: View {
     private var bindsMenu: some View {
         VStack(spacing: 0) {
             HStack {
-                Button("Session", systemImage: "chevron.left") { bindsPage = false }.buttonStyle(.borderless)
+                Button("会话", systemImage: "chevron.left") { bindsPage = false }.buttonStyle(.borderless)
                 Spacer()
-                Text("Controller binds").font(.headline)
+                Text("手柄按键").font(.headline)
                 Spacer()
-                Button("Reset") { model.controllerBinds = [:]; model.padMouseVertical = 1; model.saveCurrentProfile() }
+                Button("重置") { model.controllerBinds = [:]; model.padMouseVertical = 1; model.saveCurrentProfile() }
                     .buttonStyle(.borderless).disabled(model.controllerBinds.isEmpty && model.padMouseVertical == 1)
-                Button("Done") { model.menu = false }.buttonStyle(.bordered)
+                Button("完成") { model.menu = false }.buttonStyle(.bordered)
             }.padding(.horizontal, 22).padding(.top, 22).padding(.bottom, 8)
             Form {
                 ControllerBindsPage(binds: Binding(get: { model.controllerBinds.isEmpty ? nil : model.controllerBinds },
@@ -4275,9 +4275,9 @@ struct LibraryHUD: View {
     private var menu: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                HStack { Label("Session", systemImage: "gamecontroller.fill").font(.title2.bold()); Spacer(); Button("Done") { model.menu = false }.buttonStyle(.bordered) }
+                HStack { Label("会话", systemImage: "gamecontroller.fill").font(.title2.bold()); Spacer(); Button("完成") { model.menu = false }.buttonStyle(.bordered) }
                 // The controls come first, the easiest to reach; the overlay settings last.
-                Toggle("Touch controls", isOn: $controls.visible)
+                Toggle("触摸控件", isOn: $controls.visible)
                 // The named layouts (Xbox controller, custom ones) live here in a session: this
                 // menu replaces the overlay's top bar, where the same menu sits outside the library.
                 if controls.visible && ControlPresetsModel.enabled {
@@ -4288,27 +4288,27 @@ struct LibraryHUD: View {
                 }
                 LabeledContent("Opacity") { Slider(value: $model.opacity, in: 0.15...1) }
                 LabeledContent("Size") { Slider(value: $controls.sizeScale, in: 0.5...2) }
-                Button("Edit controls", systemImage: "slider.horizontal.3") { controls.visible = true; controls.editing = true; model.menu = false }
+                Button("编辑控件", systemImage: "slider.horizontal.3") { controls.visible = true; controls.editing = true; model.menu = false }
                 if GamepadInput.keyboardMouseAvailable {
                     ControllerModeChoice(mode: Binding(get: { model.controllerMode }, set: { model.controllerMode = $0; model.saveCurrentProfile() }))
                     if model.controllerMode == "keys" {
-                        Button("Controller binds", systemImage: "gamecontroller") { bindsPage = true }
+                        Button("手柄按键", systemImage: "gamecontroller") { bindsPage = true }
                     } else if model.controllerMode == "wgi" {
-                        Text("Windows.Gaming.Input applies to the next launch.").font(.caption).foregroundStyle(.secondary)
+                        Text("Windows.Gaming.Input 在下次启动生效。").font(.caption).foregroundStyle(.secondary)
                     } else if model.controllerMode == "dinput" {
                         // ml1240: the DirectInput device exists only from the launch on.
-                        Text("XInput and DirectInput applies to the next launch.")
+                        Text("XInput 与 DirectInput 在下次启动生效。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Button("Keyboard", systemImage: "keyboard") { model.menu = false; LibraryKeyboard.show() }
+                Button("键盘", systemImage: "keyboard") { model.menu = false; LibraryKeyboard.show() }
                 Divider()
                 FPSChoice(mode: Binding(get: { model.fpsMode }, set: { model.setFPS($0) }))
                 // Saved to the game with the rest of the session's profile.
                 // MADEIRA_SESSION_TOOLS=0 hides it.
                 if sessionTools {
                     LabeledContent("Aspect & scaling") {
-                        Picker("Aspect & scaling", selection: $model.displayMode) {
+                        Picker("画面比例与缩放", selection: $model.displayMode) {
                             ForEach(DisplayMode.allCases, id: \.self) { mode in Label(mode.label, systemImage: mode.symbol).tag(mode) }
                         }.pickerStyle(.menu).labelsHidden()
                     }
@@ -4316,14 +4316,14 @@ struct LibraryHUD: View {
                 Divider()
                 // ml1133's ECO switch, live: the same as the developer overlay's ECO pill.
                 Text("CPU").font(.headline)
-                Toggle("Eco mode", isOn: Binding(get: { eco }, set: { on in eco = on; madeira_set_eco(on ? 1 : 0) }))
+                Toggle("节能模式", isOn: Binding(get: { eco }, set: { on in eco = on; madeira_set_eco(on ? 1 : 0) }))
                 Text("Runs the game's threads at a low priority, on the efficiency cores: cooler and slower. Use it while a game loads and turn it off to play.")
                     .font(.caption).foregroundStyle(.secondary)
                 Divider()
-                Text("Mouse & pointer").font(.headline)
+                Text("鼠标与指针").font(.headline)
                 LibraryPointerSettings()
                 Divider()
-                Toggle("Performance overlay", isOn: $model.performance)
+                Toggle("性能浮层", isOn: $model.performance)
                 if model.performance {
                     ForEach(["FPS", "Frame time", "CPU", "GPU", "RAM", "Battery", "Thermal"], id: \.self) { field in
                         Toggle(field, isOn: Binding(get: { model.overlayFields.contains(field) }, set: { on in
@@ -4336,8 +4336,8 @@ struct LibraryHUD: View {
                 // MADEIRA_SESSION_TOOLS=0).
                 if sessionTools && sessionDiagnostics {
                     Divider()
-                    Text("Diagnostics").font(.headline)
-                    Button("Capture the next frame", systemImage: "camera.viewfinder") {
+                    Text("诊断").font(.headline)
+                    Button("截取下一帧", systemImage: "camera.viewfinder") {
                         model.menu = false
                         // After the menu has gone, so the frame shows what the player saw.
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
@@ -4346,7 +4346,7 @@ struct LibraryHUD: View {
                         }
                     }
                     LabeledContent("GPU sync") {
-                        Picker("GPU sync", selection: Binding(get: { fenceMode }, set: { mode in
+                        Picker("GPU 同步", selection: Binding(get: { fenceMode }, set: { mode in
                             fenceMode = mode; FPSOverlayFenceMode.current = mode
                             madeira_set_fence_mode(Int32(mode == 0 ? 7 : mode))
                         })) {
@@ -4363,9 +4363,9 @@ struct LibraryHUD: View {
                 Divider()
                 // Red label and symbol; the menu's .primary style would otherwise win.
                 Button(role: .destructive) { model.requestQuit() } label: {
-                    Label("Quit game", systemImage: "stop.circle").foregroundStyle(.red)
+                    Label("退出游戏", systemImage: "stop.circle").foregroundStyle(.red)
                 }.tint(.red)
-                Text("Closes the running session. Unsaved progress will be lost.").font(.caption).foregroundStyle(.secondary)
+                Text("会关闭当前运行中的会话，未保存的进度将丢失。").font(.caption).foregroundStyle(.secondary)
             }.frame(maxWidth: .infinity, alignment: .leading).padding(22)
                 .foregroundStyle(.primary)
         }
@@ -4389,7 +4389,7 @@ struct LibraryLiveLogs: View {
                 .frame(maxWidth: .infinity, minHeight: max(0, geo.size.height - 16), alignment: .topLeading)
             }.defaultScrollAnchor(.bottom).padding(8)
         }.background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 10)).foregroundStyle(.white)
-            .accessibilityLabel("Live diagnostic log")
+            .accessibilityLabel("实时诊断日志")
     }
 }
 
