@@ -771,6 +771,83 @@ struct HoldKeyView: View {
     var big = false   // landscape D-pad: thumb-sized
     @State private var isDown = false
 
+    private func handleStartupAppear() {
+        jit_install_trap_handler()
+        entitlements = EntitlementStatus.check()
+        logEntitlementStatus()
+        logStore.log("[build] \(BuildStamp.text)")
+        DeviceDiagnostics.logStartup()
+        DockOffline.begin()
+        FrontendChoice.logStartup()
+        DeviceLoadDiagnostics.start()
+        // Madeira Dock: an unconsumed sign-in transfer from an earlier run goes.
+        if wine_process_is_running() == 0 { MadeiraDock.cleanup() }
+        // madeira-bcd: the Dock's Reset sets the VC++ markers back to a new prefix's
+        // values, read from the bundled prefix template (DockReset.swift).
+        DockReset.baselineProvider = { DockReset.templateRegistry { madeira_extract_prefix_tgz($0, $1) } }
+        // Explicit developer arguments only; ordinary launch starts nothing.
+        // Reuse the normal paired JIT flow for controlled remote tests.
+        if SteamUIExperiment.enabled && ProcessInfo.processInfo.arguments.contains("madeira-steam-client-restore") {
+            automaticProbeRequested = true
+            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+            let bundleID = Bundle.main.bundleIdentifier
+            logStore.log("[steam-ui] restoring official client public files; preserving account/game data")
+            Task.detached {
+                do {
+                    _ = try SteamUIExperiment.restorePinnedX86(source: docs.appendingPathComponent("Steam32OfficialRepair"), prefix: docs.appendingPathComponent("wine"), flag: "1", bundleID: bundleID)
+                    await MainActor.run {
+                        logStore.log("[steam-ui] restored official pinned x86 client; public-file rollback retained; account/game data preserved")
+                        // Large file restoration can fragment the JIT address window.
+                        // Start Steam only after reopening in a fresh app process.
+                        ideck.refresh()
+                        logStore.log("[steam-ui] client restore complete; reopen iDeck before starting Steam")
+                    }
+                } catch {
+                    await MainActor.run { logStore.log("[steam-ui] client restore refused or failed: \(error.localizedDescription)", level: .error) }
+                }
+            }
+        }
+        let automaticATL = ProcessInfo.processInfo.arguments.contains("madeira-atlthunk-diagnostics")
+        let automaticCEF64Component = ProcessInfo.processInfo.arguments.contains("madeira-cef64-component-diagnostics")
+        let automaticPlatform = ProcessInfo.processInfo.arguments.contains("madeira-platform-diagnostics")
+        let automaticSwiftshader = ProcessInfo.processInfo.arguments.contains("madeira-swiftshader-diagnostics")
+        let automaticKeyedEvent = ProcessInfo.processInfo.arguments.contains("madeira-keyed-event-diagnostics")
+        let automaticX86CEF = ProcessInfo.processInfo.arguments.contains("madeira-x86-cef-diagnostics")
+        let automaticNativeVM = ProcessInfo.processInfo.arguments.contains("madeira-native-vm-diagnostics")
+        let automaticReservation = ProcessInfo.processInfo.arguments.contains("madeira-reservation-diagnostics")
+        let automaticFLS = ProcessInfo.processInfo.arguments.contains("madeira-fls-diagnostics")
+        let automaticLoginFirst = ProcessInfo.processInfo.arguments.contains("madeira-steam-login-desktop-experiment")
+        let automaticRatatan = ProcessInfo.processInfo.arguments.contains("madeira-ratatan-thread-experiment")
+        // Persisted runtime chooses the prefix, not whether to bypass
+        // the launcher's setup/auto-start preference as a diagnostic.
+        let automatic64 = SteamUIExperiment.usesSteam64(arguments: ProcessInfo.processInfo.arguments)
+        let automaticBigPicture = ProcessInfo.processInfo.arguments.contains("madeira-steam64-big-picture-experiment") || automaticRatatan || ProcessInfo.processInfo.arguments.contains("madeira-steam-big-picture-x86-experiment")
+        let automaticX86Client = !automatic64 && (automaticLoginFirst || automaticBigPicture || ProcessInfo.processInfo.arguments.contains("madeira-steam-ui-x86-experiment"))
+        let automaticSteamUI = automatic64 || automaticX86Client || ProcessInfo.processInfo.arguments.contains("madeira-steam-ui-experiment")
+        if IDeckState.enabled && !automaticATL && !automaticSteamUI && !automaticX86CEF && !automaticNativeVM && !automaticReservation && !automaticFLS {
+            ideck.refresh()
+            if IDeckRules.shouldAutoStart(setup: ideck.setupDone, ready: ideck.ready,
+                automatic: ideck.autoStart, arguments: ProcessInfo.processInfo.arguments) && !automaticProbeRequested {
+                automaticProbeRequested = true
+                DispatchQueue.main.async { startIDeck() }
+            }
+        }
+        if SteamUIExperiment.enabled, !automaticProbeRequested,
+           automaticATL || automaticPlatform || automaticSwiftshader || automaticKeyedEvent || automaticX86CEF || automaticNativeVM || automaticReservation || automaticSteamUI || automaticFLS || ProcessInfo.processInfo.arguments.contains("madeira-runtime-diagnostics") {
+            automaticProbeRequested = true
+            DispatchQueue.main.async {
+                launchAfterJIT = {
+                    if automaticCEF64Component { startCEF64ComponentProbe() }
+                    else if automaticNativeVM { startSteamUINativeVMProbe() }
+                    else if automaticATL { startSteamUIProbe(atlThunk: true) }
+                    else if automaticSteamUI { startSteamUIExperiment(x86Client: automaticX86Client, bigPicture: automaticBigPicture, loginFirst: automaticLoginFirst, ratatanThreadTest: automaticRatatan) }
+                    else { startSteamUIProbe(fls: automaticFLS, reservation: automaticReservation, x86CEF: automaticX86CEF, keyedEvent: automaticKeyedEvent, swiftshader: automaticSwiftshader, platform: automaticPlatform) }
+                }
+                enableJIT()
+            }
+        }
+    }
+
     var body: some View {
         Text(label)
             .font(.system(size: big ? 22 : 14, weight: .semibold, design: .monospaced))
@@ -1383,80 +1460,7 @@ struct ContentView: View {
                 }
             }
             .onAppear {
-                jit_install_trap_handler()
-                entitlements = EntitlementStatus.check()
-                logEntitlementStatus()
-                logStore.log("[build] \(BuildStamp.text)")
-                DeviceDiagnostics.logStartup()
-                DockOffline.begin()
-                FrontendChoice.logStartup()
-                DeviceLoadDiagnostics.start()
-                // Madeira Dock: an unconsumed sign-in transfer from an earlier run goes.
-                if wine_process_is_running() == 0 { MadeiraDock.cleanup() }
-                // madeira-bcd: the Dock's Reset sets the VC++ markers back to a new prefix's
-                // values, read from the bundled prefix template (DockReset.swift).
-                DockReset.baselineProvider = { DockReset.templateRegistry { madeira_extract_prefix_tgz($0, $1) } }
-                // Explicit developer arguments only; ordinary launch starts nothing.
-                // Reuse the normal paired JIT flow for controlled remote tests.
-                if SteamUIExperiment.enabled && ProcessInfo.processInfo.arguments.contains("madeira-steam-client-restore") {
-                    automaticProbeRequested = true
-                    let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-                    let bundleID = Bundle.main.bundleIdentifier
-                    logStore.log("[steam-ui] restoring official client public files; preserving account/game data")
-                    Task.detached {
-                        do {
-                            _ = try SteamUIExperiment.restorePinnedX86(source: docs.appendingPathComponent("Steam32OfficialRepair"), prefix: docs.appendingPathComponent("wine"), flag: "1", bundleID: bundleID)
-                            await MainActor.run {
-                                logStore.log("[steam-ui] restored official pinned x86 client; public-file rollback retained; account/game data preserved")
-                                // Large file restoration can fragment the JIT address window.
-                                // Start Steam only after reopening in a fresh app process.
-                                ideck.refresh()
-                                logStore.log("[steam-ui] client restore complete; reopen iDeck before starting Steam")
-                            }
-                        } catch {
-                            await MainActor.run { logStore.log("[steam-ui] client restore refused or failed: \(error.localizedDescription)", level: .error) }
-                        }
-                    }
-                }
-                let automaticATL = ProcessInfo.processInfo.arguments.contains("madeira-atlthunk-diagnostics")
-                let automaticCEF64Component = ProcessInfo.processInfo.arguments.contains("madeira-cef64-component-diagnostics")
-                let automaticPlatform = ProcessInfo.processInfo.arguments.contains("madeira-platform-diagnostics")
-                let automaticSwiftshader = ProcessInfo.processInfo.arguments.contains("madeira-swiftshader-diagnostics")
-                let automaticKeyedEvent = ProcessInfo.processInfo.arguments.contains("madeira-keyed-event-diagnostics")
-                let automaticX86CEF = ProcessInfo.processInfo.arguments.contains("madeira-x86-cef-diagnostics")
-                let automaticNativeVM = ProcessInfo.processInfo.arguments.contains("madeira-native-vm-diagnostics")
-                let automaticReservation = ProcessInfo.processInfo.arguments.contains("madeira-reservation-diagnostics")
-                let automaticFLS = ProcessInfo.processInfo.arguments.contains("madeira-fls-diagnostics")
-                let automaticLoginFirst = ProcessInfo.processInfo.arguments.contains("madeira-steam-login-desktop-experiment")
-                let automaticRatatan = ProcessInfo.processInfo.arguments.contains("madeira-ratatan-thread-experiment")
-                // Persisted runtime chooses the prefix, not whether to bypass
-                // the launcher's setup/auto-start preference as a diagnostic.
-                let automatic64 = SteamUIExperiment.usesSteam64(arguments: ProcessInfo.processInfo.arguments)
-                let automaticBigPicture = ProcessInfo.processInfo.arguments.contains("madeira-steam64-big-picture-experiment") || automaticRatatan || ProcessInfo.processInfo.arguments.contains("madeira-steam-big-picture-x86-experiment")
-                let automaticX86Client = !automatic64 && (automaticLoginFirst || automaticBigPicture || ProcessInfo.processInfo.arguments.contains("madeira-steam-ui-x86-experiment"))
-                let automaticSteamUI = automatic64 || automaticX86Client || ProcessInfo.processInfo.arguments.contains("madeira-steam-ui-experiment")
-                if IDeckState.enabled && !automaticATL && !automaticSteamUI && !automaticX86CEF && !automaticNativeVM && !automaticReservation && !automaticFLS {
-                    ideck.refresh()
-                    if IDeckRules.shouldAutoStart(setup: ideck.setupDone, ready: ideck.ready,
-                        automatic: ideck.autoStart, arguments: ProcessInfo.processInfo.arguments) && !automaticProbeRequested {
-                        automaticProbeRequested = true
-                        DispatchQueue.main.async { startIDeck() }
-                    }
-                }
-                if SteamUIExperiment.enabled, !automaticProbeRequested,
-                   automaticATL || automaticPlatform || automaticSwiftshader || automaticKeyedEvent || automaticX86CEF || automaticNativeVM || automaticReservation || automaticSteamUI || automaticFLS || ProcessInfo.processInfo.arguments.contains("madeira-runtime-diagnostics") {
-                    automaticProbeRequested = true
-                    DispatchQueue.main.async {
-                        launchAfterJIT = {
-                            if automaticCEF64Component { startCEF64ComponentProbe() }
-                            else if automaticNativeVM { startSteamUINativeVMProbe() }
-                            else if automaticATL { startSteamUIProbe(atlThunk: true) }
-                            else if automaticSteamUI { startSteamUIExperiment(x86Client: automaticX86Client, bigPicture: automaticBigPicture, loginFirst: automaticLoginFirst, ratatanThreadTest: automaticRatatan) }
-                            else { startSteamUIProbe(fls: automaticFLS, reservation: automaticReservation, x86CEF: automaticX86CEF, keyedEvent: automaticKeyedEvent, swiftshader: automaticSwiftshader, platform: automaticPlatform) }
-                        }
-                        enableJIT()
-                    }
-                }
+                handleStartupAppear()
             }
             .onReceive(NotificationCenter.default.publisher(for: SteamSignIn.didChange)) { _ in
                 if !SteamSignIn.isSignedIn { MadeiraDock.cleanup() }
