@@ -83,7 +83,7 @@ jobs:
           echo "vcruntime dll count: $(ls app/Madeira/x86_64-vcruntime | wc -l | tr -d ' ')"
           REL=https://github.com/kuscholar/iDeck/releases/download/v0.1.3-alpha.6
           curl -sL -o source.tar.gz $REL/iDeck-0.1.3-alpha.6-source.tar.gz
-          echo "$(awk '/source\.tar\.gz/{print $1}' SHA256SUMS)  source.tar.gz" | sha256sum -c -
+          echo "$(awk '$2=="iDeck-0.1.3-alpha.6-source.tar.gz"{print $1}' SHA256SUMS)  source.tar.gz" | sha256sum -c -
           mkdir -p srcx && tar xzf source.tar.gz -C srcx 'components/FEX*'
           for c in srcx/components/FEX*.tar.gz; do
             n=$(basename "$c"); n=${n%.tar.gz}; n=${n%-*}
