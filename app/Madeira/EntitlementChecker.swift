@@ -218,7 +218,7 @@ enum IDeckAddressSpace {
             return raw.flatMap(UInt64.init) ?? fallback
         }
         return IDeckAddressCapacity(mapEnd: maxAddress, freeBytes: UInt64(free),
-            minMapGB: setting("MADEIRA_WOW_MIN_MAP_GB", fallback: 48),
-            minFreeGB: setting("MADEIRA_WOW_MIN_FREE_GB", fallback: 8))
+            minMapGB: setting("MADEIRA_WOW_MIN_MAP_GB", fallback: 32),
+            minFreeGB: setting("MADEIRA_WOW_MIN_FREE_GB", fallback: 2))
     }
 }

@@ -1287,6 +1287,7 @@ struct ContentView: View {
 
     // 启动逻辑独立成方法：整段塞在 body 的 .onAppear 闭包里会让类型检查超时。
     private func handleStartupAppear() {
+        applySmallDeviceAddressPolicy()
         jit_install_trap_handler()
         entitlements = EntitlementStatus.check()
         logEntitlementStatus()
@@ -3670,8 +3671,20 @@ struct ContentView: View {
         } catch { logStore.log("[cef64-component] probe refused: \(error.localizedDescription)", level: .error) }
     }
 
+    /// 小内存设备策略：4 GiB WoW64 窗口是硬条件，但窗口外余量由 8 GiB 降到 2 GiB，
+    /// 让 iPhone 13 Pro Max（6 GB）这类只有约 6.8 GiB 空闲 VA 的设备也能进入。
+    /// madeira.cfg 里显式写了 env.MADEIRA_WOW_MIN_* 时以配置为准；同时导出给原生层，
+    /// 保证 Swift 预检与 virtual_ios.c 的 ios_wow_map_allows_window 使用同一份数值。
+    private func applySmallDeviceAddressPolicy() {
+        let free = MadeiraConfig.get("env.MADEIRA_WOW_MIN_FREE_GB") ?? "2"
+        let map = MadeiraConfig.get("env.MADEIRA_WOW_MIN_MAP_GB") ?? "32"
+        setenv("MADEIRA_WOW_MIN_FREE_GB", free, 1)
+        setenv("MADEIRA_WOW_MIN_MAP_GB", map, 1)
+    }
+
     private func startIDeck(accountChooser: Bool = false) {
         guard !ideck.running, !jitCoordinator.busy, wine_process_is_running() == 0 else { return }
+        applySmallDeviceAddressPolicy()
         ideck.error = nil
         UserDefaults.standard.set(true, forKey: "iDeckSetupComplete")
         logStore.log(SteamUIExperiment.steam64
@@ -3693,6 +3706,7 @@ struct ContentView: View {
             logStore.log("[cef64-owned] native reservation/profile failed; selected runtime retained, no legacy-account fallback", level: .error)
             return
         }
+        applySmallDeviceAddressPolicy()
         let prefix = SteamUIExperiment.runtimePrefix
         let size = configuredDesktopSize(default: ResolutionChoices.defaultSize())
         if x86Client, let capacity = IDeckAddressSpace.current(), !capacity.allowsWindow {

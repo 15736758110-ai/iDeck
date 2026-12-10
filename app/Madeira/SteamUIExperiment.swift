@@ -415,8 +415,11 @@ enum IDeckRules {
 struct IDeckAddressCapacity {
     let mapEnd: UInt64
     let freeBytes: UInt64
-    var minMapGB: UInt64 = 48
-    var minFreeGB: UInt64 = 8
+    // 6 GB 级设备（iPhone 13 Pro Max 实测空闲 VA 约 6.8 GiB）无法同时满足
+    // 「4 GiB 窗口 + 8 GiB 余量」。窗口本身仍是硬条件（4 GiB 不可下调），
+    // 只把额外余量降到作者自己的小内存游戏配置所用的 2 GiB。
+    var minMapGB: UInt64 = 32
+    var minFreeGB: UInt64 = 2
     var allowsWindow: Bool {
         minMapGB <= UInt64.max >> 30 && minFreeGB <= (UInt64.max - (1 << 32)) >> 30
             && mapEnd >= minMapGB << 30 && freeBytes >= (1 << 32) + (minFreeGB << 30)
