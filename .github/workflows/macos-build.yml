@@ -39,7 +39,7 @@ jobs:
           REL=https://github.com/kuscholar/iDeck/releases/download/v0.1.3-alpha.6
           curl -sL -o SHA256SUMS $REL/SHA256SUMS
           curl -sL -o relink.tar.gz $REL/iDeck-0.1.3-alpha.6-relink.tar.gz
-          grep relink SHA256SUMS | sha256sum -c -
+          echo "$(awk '/relink\.tar\.gz/{print $1}' SHA256SUMS)  relink.tar.gz" | sha256sum -c -
           curl -sL -o iDeck.ipa $REL/iDeck-0.1.3-alpha.6-build145.ipa
           echo "caf3be231ec7968ca337287d603d90b2674179a362715292d2ddb302d5cacb65  iDeck.ipa" | sha256sum -c -
           curl -sL -o llvm-mingw.tar.xz https://github.com/mstorsjo/llvm-mingw/releases/download/20260421/llvm-mingw-20260421-ucrt-macos-universal.tar.xz
