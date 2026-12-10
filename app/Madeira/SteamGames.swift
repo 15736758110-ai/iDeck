@@ -159,7 +159,7 @@ enum SteamGamesRules {
     static func blocker(installed: Bool, client: Bool, signedIn: Bool, updating: Bool = false) -> String? {
         if !installed { return "Steam does not list this game as fully installed yet." }
         if updating { return "This game is being downloaded. Play is available when it is done." }
-        if !client { return "Madeira Dock needs Valve's client components. Download them in Settings › Steam › Madeira Dock." }
+        if !client { return "Madeira Dock 需要 Valve 的客户端组件。请在 设置 › Steam › Madeira Dock 里下载。" }
         if !signedIn { return "Sign in to Steam in Settings › Steam to play." }
         return nil
     }
@@ -1018,11 +1018,11 @@ struct SteamCloudQuitRow: View {
                         .confirmationDialog("Replace the Steam Cloud saves with this device's?", isPresented: $confirmReplace, titleVisibility: .visible) {
                             Button("替换云存档", role: .destructive) { run(replaceCloud: true) }
                             Button("取消", role: .cancel) { }
-                        } message: { Text("The saves in Steam Cloud are overwritten for every device. Their current copies are saved first, in Files › Madeira › Steam Cloud Backups.") }
+                        } message: { Text("Steam 云端的存档会被每个设备覆盖。上传前会先把当前副本保存到 文件 › Madeira › Steam Cloud Backups。") }
                 case nil:
                     EmptyView()
                 }
-                Text("Save in the game first. Uploads this game's saves to Steam Cloud, then closes Madeira; Steam in this session is signed out when the upload starts.")
+                Text("请先在游戏里存档。随后把本游戏存档上传到 Steam 云，然后关闭 Madeira；上传开始时本次会话的 Steam 会退出登录。")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -1211,7 +1211,7 @@ struct SteamEntrySection: View {
                 }
             } else {
                 if !dock.clientInstalled {
-                    Text("Madeira Dock needs Valve's client components. Download them in Settings › Steam › Madeira Dock.")
+                    Text("Madeira Dock 需要 Valve 的客户端组件。请在 设置 › Steam › Madeira Dock 里下载。")
                         .font(.caption).foregroundStyle(.orange)
                 }
                 Toggle("本次启动使用更小的 JIT 池（512 MB）", isOn: $dock.compactPool)
@@ -1238,7 +1238,7 @@ struct SteamEntrySection: View {
             if downloads, download == nil {
                 Button { steam.repair(appID) } label: { Label("修复已安装文件", systemImage: "arrow.triangle.2.circlepath") }
                     .disabled(!steam.signedIn)
-                Text("Checks installed content and downloads missing or changed files from the current Steam build.")
+                Text("校验已安装的内容，并从当前 Steam 版本补下缺失或已变化的文件。")
                     .font(.caption).foregroundStyle(.secondary)
             }
             LabeledContent("App ID", value: String(appID))
@@ -1258,7 +1258,7 @@ struct SteamEntrySection: View {
             if direct {
                 Text("The game starts its own program in Wine, without Steam. This suits games that run without Steam (DRM-free); a game that needs Steam or its licence check does not start this way, so choose Madeira Dock for it.")
             } else {
-                Text("Madeira Dock starts the game through Valve's own Steam client, without the Steam desktop window. Valve's client signs in with your account and decides whether the game may run.")
+                Text("Madeira Dock 通过 Valve 自己的 Steam 客户端启动游戏，不显示 Steam 桌面窗口。由 Valve 客户端用你的账号登录，并决定游戏能否运行。")
             }
         }
         .onAppear { dock.refresh(); games.refresh() }

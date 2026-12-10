@@ -2459,7 +2459,7 @@ struct LibraryGroupedGames<LocalCell: View>: View {
         VStack(alignment: .leading, spacing: 24) {
             if groups.isEmpty {
                 if search.isEmpty {
-                    ContentUnavailableView("Make yourself at home", systemImage: "gamecontroller", description: Text("Copy a game's folder into Madeira › wine › drive_c with the Files app, then tap + and choose its .exe."))
+                    ContentUnavailableView("Make yourself at home", systemImage: "gamecontroller", description: Text("用「文件」App 把游戏文件夹拷到 Madeira › wine › drive_c，再点 + 选择它的 .exe。"))
                 } else {
                     Text("没有匹配搜索的游戏。").foregroundStyle(.secondary)
                 }
@@ -2746,7 +2746,7 @@ struct LibraryView: View {
                 Section {
                     Toggle("液态金属", isOn: $liquidMetal.on)
                 } header: { Text("外观") } footer: {
-                    Text("Flowing chrome on the bars and the Desktop button. Off, they use the system's Liquid Glass.")
+                    Text("状态栏与「桌面」按钮上的流动金属质感。关闭则使用系统的 Liquid Glass 效果。")
                 }
             }
             if settingsShow("interface", "developer") {
@@ -2755,7 +2755,7 @@ struct LibraryView: View {
                         developerUI = on; FrontendChoice.choose(new: !on); restartNotice = true
                     }))
                 } header: { Text("界面") } footer: {
-                    Text("The developer interface is Madeira's original diagnostic screen. The change applies after Madeira restarts.")
+                    Text("开发者界面是 Madeira 最初的诊断界面。改动在重启后生效。")
                 }
             }
             // Search: the matching options of All settings, editable here.
@@ -2854,7 +2854,7 @@ struct LibraryView: View {
                             EmptyView()
                         } else if entries.isEmpty {
                             Text(search.isEmpty
-                                 ? "Copy a game's folder into Madeira › wine › drive_c with the Files app, then tap + and choose its .exe."
+                                 ? "用「文件」App 把游戏文件夹拷到 Madeira › wine › drive_c，再点 + 选择它的 .exe。"
                                  : "No other games match your search.")
                                 .foregroundStyle(.secondary)
                         } else {
@@ -2866,7 +2866,7 @@ struct LibraryView: View {
                                           part: steamFirst ? .notInstalled : .all, focused: controller.connected ? focused : nil, open: { selected = $0 })
                     }
                 } else if model.entries.filter({ $0.desktop != true && $0.steamAppID == nil }).isEmpty {
-                    ContentUnavailableView("Make yourself at home", systemImage: "gamecontroller", description: Text("Copy a game's folder into Madeira › wine › drive_c with the Files app, then tap + and choose its .exe."))
+                    ContentUnavailableView("Make yourself at home", systemImage: "gamecontroller", description: Text("用「文件」App 把游戏文件夹拷到 Madeira › wine › drive_c，再点 + 选择它的 .exe。"))
                 } else {
                     cells(entries, width: viewport.size.width)
                 }
@@ -3154,7 +3154,7 @@ struct LibraryDetail: View {
                         )
                 }
                 if entry.desktop != true { Section("库详情") {
-                    TextField("Title", text: $entry.title)
+                    TextField("标题", text: $entry.title)
                     Button("在 Steam 上查找", systemImage: "magnifyingglass") { findCover = true }
                     Button("选择封面图", systemImage: "photo") { importCover = true }
                     if entry.coverFile != nil { Button((entry.steamAppID ?? entry.steamID) != nil ? "Use Steam artwork" : "Remove cover image") { entry.coverFile = nil } }
@@ -3219,7 +3219,7 @@ struct LibraryDetail: View {
                             Text("直接").tag("direct")
                             Text("在 Wine 桌面中").tag("desktop")
                         }
-                        TextField("Working folder (default: the program's folder)", text: Binding(get: { entry.workingDirectory ?? "" }, set: {
+                        TextField("工作目录（默认：程序所在文件夹）", text: Binding(get: { entry.workingDirectory ?? "" }, set: {
                             entry.workingDirectory = $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0
                         })).autocorrectionDisabled().textInputAutocapitalization(.never).font(.body.monospaced())
                         Toggle("先启动 Windows 服务", isOn: Binding(get: { entry.startServices == true }, set: {
@@ -3231,7 +3231,7 @@ struct LibraryDetail: View {
                             Text("The working folder is a C:\\ path, for example C:\\Games\\Some Game. Start Windows services first is for launchers that need them (Steam-style COM); Madeira writes a batch file for it in C:\\madeira-games.")
                             if !entry.runsInDesktop && (entry.isBatch || entry.startServices == true) {
                                 // Wine stops with its first process (the ml1163 open risk).
-                                Text("Started directly, Wine stops when its first program exits, so a batch file that starts the game and exits closes the game too. Start it in the Wine desktop instead.")
+                                Text("直接启动时，Wine 在第一个程序退出后就结束，所以「启动游戏然后立刻退出」的批处理会把游戏一起关掉。这种情况请改用 Wine 桌面启动。")
                                     .foregroundStyle(.orange)
                             }
                         }
@@ -3240,7 +3240,7 @@ struct LibraryDetail: View {
                 // A Steam game starts with Steam's own launch option through Madeira Dock.
                 if entry.desktop != true && entry.steamAppID == nil {
                     Section {
-                        TextField("Launch arguments", text: $entry.arguments, axis: .vertical)
+                        TextField("启动参数", text: $entry.arguments, axis: .vertical)
                             .font(.body.monospaced()).lineLimit(1...4)
                             .autocorrectionDisabled().textInputAutocapitalization(.never)
                         LaunchFlagChips(arguments: $entry.arguments)
@@ -3249,7 +3249,7 @@ struct LibraryDetail: View {
                         Text(entry.commandPreview)
                             .font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
                     } header: { Text("启动参数") } footer: {
-                        Text("Passed to the program on every start; the line above is the command that runs. The flags add or remove themselves; the renderer flags exclude each other, as do -windowed and -fullscreen.")
+                        Text("每次启动都会传给程序；上面那行就是要执行的命令。各开关会自己加上或去掉；渲染器开关之间互斥，-windowed 与 -fullscreen 也互斥。")
                     }
                 }
                 Section {
@@ -3284,7 +3284,7 @@ struct LibraryDetail: View {
                     }
                     .disabled(syncEngine != .fastsync)
                     if syncEngine != .fastsync {
-                        Text("Fast synchronization and fast semaphore waits are Fastsync options. Choose Fastsync in Settings › Memory & sync to use them.")
+                        Text("「快速同步」与「快速信号量等待」属于 Fastsync 选项。要启用它们，请在 设置 › 内存与同步 里选择 Fastsync。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } header: { Text("兼容性与性能") } footer: {
@@ -3297,7 +3297,7 @@ struct LibraryDetail: View {
                     if GamepadInput.keyboardMouseAvailable {
                         ControllerModeChoice(mode: $entry.controllerMode)
                         if entry.controllerMode == "keys" {
-                            NavigationLink("Controller binds") {
+                            NavigationLink("手柄按键设置") {
                                 Form { ControllerBindsPage(binds: $entry.controllerBinds, mouseVertical: $entry.padMouseVertical) }
                                     .navigationTitle("手柄按键")
                                     .toolbar {
@@ -3313,9 +3313,9 @@ struct LibraryDetail: View {
                     LabeledContent("Control size") {
                         Slider(value: Binding(get: { entry.controlSize ?? 1 }, set: { entry.controlSize = $0 }), in: 0.5...2)
                     }
-                    Text("Arrange buttons and choose XInput, mouse, or keyboard actions from the in-game menu.").font(.caption).foregroundStyle(.secondary)
+                    Text("在游戏内菜单里排列按键，并选择 XInput、鼠标或键盘动作。").font(.caption).foregroundStyle(.secondary)
                     if GamepadInput.keyboardMouseAvailable {
-                        Text("XInput and Windows.Gaming.Input: exposes the connected controller to games using the newer Windows controller API. Applies to the next launch.").font(.caption).foregroundStyle(.secondary)
+                        Text("XInput 与 Windows.Gaming.Input：把已连接的手柄暴露给使用较新 Windows 手柄 API 的游戏。下次启动生效。").font(.caption).foregroundStyle(.secondary)
                         Text("XInput and DirectInput: for games older than XInput, which read the pad through DirectInput. The same pad is offered through both APIs, so a game that reads both may list two controllers. Applies to the next launch.").font(.caption).foregroundStyle(.secondary)
                         Text("Keyboard and mouse: for games without controller support. The controller presses keys and moves the mouse (left stick WASD, right stick mouse, triggers click, D-pad arrows, Start Esc, Select Tab) and the game sees no controller. Change what each button does under Controller binds, here or in the in-game menu.").font(.caption).foregroundStyle(.secondary)
                     }
@@ -3348,7 +3348,7 @@ struct LibraryDetail: View {
                                   systemImage: copiedLink ? "checkmark" : "link")
                         }
                     } header: { Text("主屏幕") } footer: {
-                        Text("In the Shortcuts app: new shortcut, Open URLs, paste the link, then Share › Add to Home Screen.")
+                        Text("在「快捷指令」App 里：新建快捷指令 → 打开 URL → 粘贴链接 → 分享 › 添加到主屏幕。")
                     }
                 }
                 if entry.steamAppID != nil {
@@ -3445,7 +3445,7 @@ struct LibraryGameConfigEditor: View {
                     .font(.caption.monospaced()).frame(minHeight: 260)
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
             } footer: {
-                Text("One key = value per line, as in madeira.cfg; lines starting with # are comments. Examples: fence-chain = 6, dxmt = d3d11.mipClampBC=1, env.FEX_MULTIBLOCK = 1.")
+                Text("每行一个 键 = 值，与 madeira.cfg 相同；以 # 开头的行是注释。例如：fence-chain = 6、dxmt = d3d11.mipClampBC=1、env.FEX_MULTIBLOCK = 1。")
             }
         }
         .navigationTitle("此游戏的配置").navigationBarTitleDisplayMode(.inline)
@@ -3476,7 +3476,7 @@ struct SteamSearchView: View {
                     }
                 }
             }.navigationTitle("在 Steam 上查找")
-            .searchable(text: $query, prompt: "Title").onSubmit(of: .search) { submitted = query }
+            .searchable(text: $query, prompt: "标题").onSubmit(of: .search) { submitted = query }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } }
             .onAppear { submitted = query }
             .task(id: submitted) {
@@ -3525,7 +3525,7 @@ struct ControllerBindsPage: View {
                         Text("\(Int(((mouseVertical ?? 1) * 100).rounded()))%").font(.caption.monospacedDigit()).foregroundStyle(.secondary).frame(width: 44, alignment: .trailing)
                     }
                 }
-                Text("Relative to horizontal. Games scale the camera's pitch and yaw differently from a mouse; lower this if the view climbs faster than it turns.")
+                Text("相对水平方向。游戏对镜头俯仰和偏航的缩放与鼠标不同；如果视角上抬比转向更快，就调低这个值。")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -3796,7 +3796,7 @@ struct DisplayRateSettings: View {
                 LogStore.shared.log("[runtime-settings] promote=\(on ? 1 : 0)")
             }))
         } header: { Text("显示") } footer: {
-            Text("Off by default. On a 120 Hz display, keeps the panel at 120 Hz during a game's 60 FPS limit so a frame that misses one refresh waits 8 ms instead of 17 ms. Uses more power.")
+            Text("默认关闭。在 120 Hz 屏幕上，游戏锁 60 FPS 时仍让面板保持 120 Hz，这样错过一次刷新的帧只需等 8 ms 而不是 17 ms。会更耗电。")
         }
     }
 }
@@ -3954,7 +3954,7 @@ struct RuntimeMemorySyncSettings: View {
             }
         } header: { Text("内存与同步") } footer: {
             VStack(alignment: .leading, spacing: 4) {
-                Text("JIT pool is the memory reserved at launch for translated x86 code (256 to 1152 MB; below 512 MB, large games can run out of room for it).")
+                Text("JIT 池是启动时为翻译后的 x86 代码预留的内存（256 到 1152 MB；低于 512 MB 时，大型游戏可能把这块空间用尽）。")
                 Text("Video memory is how much graphics memory games are told they have. Automatic sizes it from the memory free at launch. Too high can get Madeira closed for using too much memory; too low makes games keep reloading textures.")
                 Text("Swap tier moves game data to a file on this device's storage when memory runs short, up to the chosen size, at some speed cost. Coverage decides which allocations it moves: large ones only (8 MB and up, the default), every allocation of 1 MB and up, or those plus allocations that overflow the game's address range. Broad backs every new reservation of 4 MB and up (madeira.cfg swap-min-mb moves the floor) as it is made, so the small commits games make inside it are covered too, and the swap tier size limits the storage it uses. Wider coverage saves more memory but can slow a game down.")
                 Text("Sync engine: Fastsync (the default) handles events and semaphores in-process; its per-game options are in each game's details. Madsync is the older in-process engine. Wine standard sync uses neither. Only one engine runs at a time.")
@@ -4317,7 +4317,7 @@ struct LibraryHUD: View {
                 // ml1133's ECO switch, live: the same as the developer overlay's ECO pill.
                 Text("CPU").font(.headline)
                 Toggle("节能模式", isOn: Binding(get: { eco }, set: { on in eco = on; madeira_set_eco(on ? 1 : 0) }))
-                Text("Runs the game's threads at a low priority, on the efficiency cores: cooler and slower. Use it while a game loads and turn it off to play.")
+                Text("让游戏线程以低优先级跑在能效核上：更凉但更慢。适合载入时开启，开始玩再关掉。")
                     .font(.caption).foregroundStyle(.secondary)
                 Divider()
                 Text("鼠标与指针").font(.headline)

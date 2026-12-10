@@ -629,7 +629,7 @@ struct JITSetupView: View {
                             OnDevicePairingPanel()
                         }
                         Button("导入配对文件") { importing = true }
-                        Link("How to create a pairing file",
+                        Link("如何生成配对文件",
                              destination: URL(string: "https://github.com/StikDebug/StikDebug-Guide/blob/main/pairing_file.md")!)
                         Button(LocalDevVPN.actionTitle) { LocalDevVPN.open() }
                     } header: {
@@ -654,7 +654,7 @@ struct JITSetupView: View {
                         if StikJITHelper.isAvailable {
                             Button("用 StikDebug 启用 JIT") { coordinator.enable() { _ in } }
                         } else {
-                            Link("Install StikDebug",
+                            Link("安装 StikDebug",
                                  destination: URL(string: "https://github.com/StikDebug/StikDebug/releases/latest")!)
                         }
                     } footer: {

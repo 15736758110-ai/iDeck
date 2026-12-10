@@ -3972,7 +3972,7 @@ struct SetupGuideView: View {
                 }
 
                 Section("关于") {
-                    Text("Madeira is a proof-of-concept for running x86 Windows games on iOS using FEX-Emu, Wine, and Metal-based graphics translation.")
+                    Text("Madeira 是一个验证性项目：用 FEX-Emu、Wine 和基于 Metal 的图形翻译，在 iOS 上跑 x86 Windows 游戏。")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }

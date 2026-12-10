@@ -184,6 +184,7 @@ enum SteamUIExperiment {
     }
     static func isX64PE(_ url: URL) -> Bool { isPE(url, machine: 0x8664) }
     static func isX86PE(_ url: URL) -> Bool { isPE(url, machine: 0x014c) }
+    static func isAnyPE(_ url: URL) -> Bool { isX86PE(url) || isX64PE(url) }
     private static func isPE(_ url: URL, machine: UInt16) -> Bool {
         guard url.standardizedFileURL.path == url.resolvingSymlinksInPath().standardizedFileURL.path,
               let handle = try? FileHandle(forReadingFrom: url) else { return false }
@@ -290,9 +291,14 @@ enum SteamUIExperiment {
             guard root.standardizedFileURL.path == root.resolvingSymlinksInPath().standardizedFileURL.path,
                   isPE(root.appendingPathComponent("steam.exe"), machine: x86Client ? 0x014c : 0x8664),
                   isPE(root.appendingPathComponent(x86Client ? "steamclient.dll" : "steamclient64.dll"), machine: x86Client ? 0x014c : 0x8664) else { continue }
-            let hasCEF = (x86Client ? ["bin/cef/cef.win7"] : ["bin/cef/cef.win7x64", "bin/cef/cef.win64", "bin/cef"]).contains { folder in
+            // Valve 自 2023 起只发 64 位浏览器组件：现在的 win32 清单里带的是 cef.win7x64。
+            // 「32 位主程序 + 64 位 webhelper」正是 Windows 上 Steam 的常规组合，所以两种都接受。
+            let cefCandidates: [(String, UInt16)] = x86Client
+                ? [("bin/cef/cef.win7", 0x014c), ("bin/cef/cef.win7x64", 0x8664)]
+                : [("bin/cef/cef.win7x64", 0x8664), ("bin/cef/cef.win64", 0x8664), ("bin/cef", 0x8664)]
+            let hasCEF = cefCandidates.contains { folder, machine in
                 let cef = root.appendingPathComponent(folder)
-                return isPE(cef.appendingPathComponent("steamwebhelper.exe"), machine: x86Client ? 0x014c : 0x8664) && isPE(cef.appendingPathComponent("libcef.dll"), machine: x86Client ? 0x014c : 0x8664)
+                return isPE(cef.appendingPathComponent("steamwebhelper.exe"), machine: machine) && isPE(cef.appendingPathComponent("libcef.dll"), machine: machine)
             }
             guard hasCEF else { continue }
             return relative
@@ -388,14 +394,22 @@ enum IDeckRules {
         FileManager.default.fileExists(atPath: prefix.appendingPathComponent("system.reg").path)
     }
     static let clientFiles = ["steam.exe", "steamclient.dll", "bin/cef/cef.win7/steamwebhelper.exe", "bin/cef/cef.win7/libcef.dll"]
+    /// 浏览器组件允许 64 位（Valve 现行的 win32 清单就是 cef.win7x64）。
+    static func clientFiles(in root: URL) -> [String] {
+        let fm = FileManager.default
+        let cef = fm.fileExists(atPath: root.appendingPathComponent("bin/cef/cef.win7/libcef.dll").path) ? "bin/cef/cef.win7"
+            : "bin/cef/cef.win7x64"
+        return ["steam.exe", "steamclient.dll", cef + "/steamwebhelper.exe", cef + "/libcef.dll"]
+    }
     static func clientIssues(prefix: URL) -> [String] {
         let fm = FileManager.default
         let folders = ["Steam32BundleLab", "Steam32Lab"]
         let reports = folders.map { folder -> [String] in
             let root = prefix.appendingPathComponent("drive_c/" + folder)
-            return clientFiles.compactMap { name in
+            return IDeckRules.clientFiles(in: root).compactMap { name in
                 let file = root.appendingPathComponent(name)
                 if !fm.fileExists(atPath: file.path) { return folder + "/" + name + ": missing" }
+                if name.hasPrefix("bin/cef/") { return SteamUIExperiment.isAnyPE(file) ? nil : folder + "/" + name + ": invalid or unsafe file" }
                 if SteamUIExperiment.isX64PE(file) { return folder + "/" + name + ": unsupported 64-bit client update" }
                 return SteamUIExperiment.isX86PE(file) ? nil : folder + "/" + name + ": invalid or unsafe file"
             }
@@ -1284,7 +1298,7 @@ struct IDeckHUD: View {
         }
         .confirmationDialog("Exit the running game and return to Steam?",isPresented:$confirmExit,titleVisibility:.visible) {
             Button("退出游戏",role:.destructive) { state.command(.exitGame) }
-        } message: { Text("The game receives a normal close request. Confirm any save prompt inside the game.") }
+        } message: { Text("游戏会收到正常的关闭请求。若游戏内有存档提示，请在游戏里确认。") }
         .sheet(isPresented:$showSettings) { AllSettingsView() }
         .onReceive(LibraryController.shared.commands) { command in
             if command=="menu" { state.menu.toggle() }

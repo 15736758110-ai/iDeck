@@ -443,12 +443,12 @@ struct WineMonoSettingsSection: View {
         } header: {
             Text(".NET Framework")
         } footer: {
-            Text("Games built on Microsoft's .NET Framework run on Wine Mono, the Wine project's open-source .NET runtime. Madeira downloads it from WineHQ: about 42 MB, about 130 MB once installed.")
+            Text("基于微软 .NET Framework 的游戏运行在 Wine Mono 上，即 Wine 项目的开源 .NET 运行时。Madeira 从 WineHQ 下载：约 42 MB，安装后约 130 MB。")
         }
         .confirmationDialog("Remove Wine Mono?", isPresented: $confirmRemove, titleVisibility: .visible) {
             Button("移除", role: .destructive) { mono.remove() }
         } message: {
-            Text(".NET Framework games will not start until you download it again.")
+            Text("重新下载之前，.NET Framework 游戏无法启动。")
         }
         .onAppear { mono.refresh() }
     }
