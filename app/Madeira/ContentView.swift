@@ -2267,7 +2267,7 @@ struct ContentView: View {
         .alert("Restart Madeira", isPresented: $showFrontendRestart) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Close Madeira from the app switcher and open it again to use the new interface.")
+            Text("从后台关掉 Madeira 再打开，即可使用新界面。")
         }
         // One sheet for the strip, not one per button: a sheet attached to a
         // button closed again whenever this often-redrawn screen rebuilt it.
@@ -4940,7 +4940,7 @@ struct MappingPanel: View {
 
     private var controllerTab: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Controller controls feed XInput player 1. LS and RS are analogue sticks; "
+            Text("手柄控件会作为 XInput 的 1 号玩家输入。LS、RS 是模拟摇杆；"
                  + "LT and RT are full-press triggers. Touch and physical controls can be used together.")
                 .font(.system(size: 11))
                 .foregroundStyle(.orange.opacity(0.95))

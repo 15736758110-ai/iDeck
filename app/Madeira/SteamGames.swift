@@ -491,7 +491,7 @@ struct SteamGamesSection: View {
                     if part != .notInstalled {
                     LibrarySectionHeader(title: "Steam", count: installed.count,
                                          collapsed: collapsible ? $hideInstalled : nil) {
-                        if steam.refreshing { ProgressView().accessibilityLabel("Refreshing Steam library") }
+                        if steam.refreshing { ProgressView().accessibilityLabel("正在刷新 Steam 库") }
                     }
                     // Signed out: the account's games need a sign-in; say so here rather
                     // than hiding the section until someone finds Settings › Steam.
@@ -528,7 +528,7 @@ struct SteamGamesSection: View {
                             withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .easeInOut(duration: 0.2)) { showUninstalled.toggle() }
                         } label: {
                             HStack {
-                                Text("Not installed").font(.headline)
+                                Text("未安装").font(.headline)
                                 Text("\(groups.notInstalled.count)").font(.subheadline).foregroundStyle(.secondary)
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.caption.weight(.semibold))
@@ -596,8 +596,8 @@ struct SteamSignInCard: View {
             HStack(spacing: 14) {
                 Image(systemName: "person.crop.circle.badge.plus").font(.system(size: 30)).foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Sign in to Steam").font(.headline)
-                    Text("See your Steam games here and install them without leaving Madeira.")
+                    Text("登录 Steam").font(.headline)
+                    Text("在这里查看你的 Steam 游戏，不用离开 Madeira 就能安装。")
                         .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
@@ -894,11 +894,11 @@ struct SteamGameSheet: View {
                             )
                     }
                     if let download = steam.downloads[appID] {
-                        Section("Download") {
+                        Section("下载") {
                             SteamDownloadStatus(download: download)
-                            Button("Cancel download", role: .destructive) { confirmCancel = true }
+                            Button("取消下载", role: .destructive) { confirmCancel = true }
                             if case .failed = download.state {
-                                Text("Downloaded parts are kept. Try again to continue where it stopped.")
+                                Text("已下载的部分会保留，重试可从中断处继续。")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
@@ -910,26 +910,26 @@ struct SteamGameSheet: View {
                     }
                     Section {
                         Link(destination: URL(string: "https://store.steampowered.com/app/\(appID)/")!) {
-                            Label("View in the Steam Store", systemImage: "safari")
+                            Label("在 Steam 商店中查看", systemImage: "safari")
                         }
                     }
                 } else {
                     ContentUnavailableView("Game unavailable", systemImage: "questionmark.square.dashed",
-                                           description: Text("Refresh your Steam library and try again."))
+                                           description: Text("刷新 Steam 库后重试。"))
                 }
             }
             .navigationTitle("Steam").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } }
             .task(id: steam.downloads[appID]?.state) {
                 partial = steam.hasPartialDownload(appID)
                 let values = try? URL.documentsDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
                 freeSpace = values?.volumeAvailableCapacityForImportantUsage
             }
             .confirmationDialog("Cancel this download? Downloaded files are deleted.", isPresented: $confirmCancel, titleVisibility: .visible) {
-                Button("Cancel download", role: .destructive) {
+                Button("取消下载", role: .destructive) {
                     steam.cancelInstall(appID, installed: games.games.contains { $0.id == appID })
                 }
-                Button("Keep downloading", role: .cancel) {}
+                Button("继续下载", role: .cancel) {}
             }
         }
     }
@@ -943,18 +943,18 @@ struct SteamGameSheet: View {
                 let entry = LibraryModel.shared.steamEntry(installed, title: item.name)
                 dismiss(); open(entry)
             } label: {
-                HStack(spacing: 10) { Image(systemName: "play.fill"); Text("Open").fontWeight(.semibold) }.frame(minWidth: 100, minHeight: 30)
+                HStack(spacing: 10) { Image(systemName: "play.fill"); Text("打开").fontWeight(.semibold) }.frame(minWidth: 100, minHeight: 30)
             }.buttonStyle(.borderedProminent)
         } else if let download = steam.downloads[appID] {
             switch download.state {
             case .active, .queued:
-                Button { steam.pause(appID) } label: { steamActionLabel("Pause", symbol: "pause.fill") }
+                Button { steam.pause(appID) } label: { steamActionLabel("暂停", symbol: "pause.fill") }
                     .buttonStyle(.bordered)
             case .paused:
-                Button { steam.install(appID) } label: { steamActionLabel("Resume", symbol: "arrow.down.circle.fill") }
+                Button { steam.install(appID) } label: { steamActionLabel("继续", symbol: "arrow.down.circle.fill") }
                     .buttonStyle(.borderedProminent)
             case .failed:
-                Button { steam.install(appID) } label: { steamActionLabel("Try again", symbol: "arrow.clockwise") }
+                Button { steam.install(appID) } label: { steamActionLabel("重试", symbol: "arrow.clockwise") }
                     .buttonStyle(.borderedProminent)
             }
         } else if item.owned != nil {
@@ -1001,7 +1001,7 @@ struct SteamCloudQuitRow: View {
     var body: some View {
         if SteamOwnedLibrary.cloudQuitEnabled, steam.signedIn {
             VStack(alignment: .leading, spacing: 8) {
-                Button("Upload saves and close Madeira", systemImage: "icloud.and.arrow.up") { run(replaceCloud: false) }
+                Button("上传存档并关闭 Madeira", systemImage: "icloud.and.arrow.up") { run(replaceCloud: false) }
                     .disabled(working)
                 switch steam.cloudQuit {
                 case .working(let text):
@@ -1014,10 +1014,10 @@ struct SteamCloudQuitRow: View {
                 case .conflict(let count):
                     Text("Not uploaded: \(count) save\(count == 1 ? " was" : "s were") also changed in Steam Cloud, by another device or with no record of a sync here. Uploading would replace the cloud's \(count == 1 ? "copy" : "copies").")
                         .font(.callout).foregroundStyle(.orange)
-                    Button("Replace the Steam Cloud saves and close", role: .destructive) { confirmReplace = true }
+                    Button("替换 Steam 云存档并关闭", role: .destructive) { confirmReplace = true }
                         .confirmationDialog("Replace the Steam Cloud saves with this device's?", isPresented: $confirmReplace, titleVisibility: .visible) {
-                            Button("Replace the cloud saves", role: .destructive) { run(replaceCloud: true) }
-                            Button("Cancel", role: .cancel) { }
+                            Button("替换云存档", role: .destructive) { run(replaceCloud: true) }
+                            Button("取消", role: .cancel) { }
                         } message: { Text("The saves in Steam Cloud are overwritten for every device. Their current copies are saved first, in Files › Madeira › Steam Cloud Backups.") }
                 case nil:
                     EmptyView()
@@ -1063,7 +1063,7 @@ struct SteamCloudSection: View {
             Section {
                 rows
             } header: {
-                Text("Steam Cloud")
+                Text("Steam 云")
             } footer: {
                 Text("Saves sync with Steam Cloud when Madeira starts and when this page opens, not while you play: use Upload saves and close Madeira in the game menu when you stop, or what you played is uploaded the next time Madeira starts. A save that differs on both sides, or that is missing on this device, is never replaced without asking, and a save a sync replaces is kept in Files › Madeira › Steam Cloud Backups.")
             }
@@ -1073,25 +1073,25 @@ struct SteamCloudSection: View {
     @ViewBuilder private var rows: some View {
         let state = steam.cloud[appID]
         if !steam.signedIn {
-            Text("Sign in to Steam to use Steam Cloud.").foregroundStyle(.secondary)
+            Text("登录 Steam 才能使用 Steam 云。").foregroundStyle(.secondary)
         } else if let state {
             switch state.phase {
             case .checking:
-                HStack(spacing: 10) { ProgressView(); Text("Checking Steam Cloud…").foregroundStyle(.secondary) }
+                HStack(spacing: 10) { ProgressView(); Text("正在检查 Steam 云…").foregroundStyle(.secondary) }
             case .downloading(let done, let total):
                 ProgressView(value: Double(done), total: Double(max(total, 1))) { Text("Downloading \(done) of \(total)") }
             case .uploading(let done, let total):
                 ProgressView(value: Double(done), total: Double(max(total, 1))) { Text("Uploading \(done) of \(total)") }
             case .failed(let message):
                 Text(message).font(.callout).foregroundStyle(.orange)
-                Button("Try again") { Task { await steam.syncCloud(appID) } }
+                Button("重试") { Task { await steam.syncCloud(appID) } }
             case .ready:
                 ready(state)
             }
         } else {
-            Text("Not synced yet.").foregroundStyle(.secondary)
+            Text("尚未同步。").foregroundStyle(.secondary)
                 .task { await steam.syncCloud(appID) }
-            Button("Sync now") { Task { await steam.syncCloud(appID) } }
+            Button("立即同步") { Task { await steam.syncCloud(appID) } }
         }
     }
 
@@ -1100,7 +1100,7 @@ struct SteamCloudSection: View {
         let conflicts = state.conflicts
         let same = audit.count(.same)
         if audit.entries.isEmpty {
-            Text("No saves in Steam Cloud or on this device for this game.").foregroundStyle(.secondary)
+            Text("此游戏在 Steam 云和本机都没有存档。").foregroundStyle(.secondary)
         }
         if !conflicts.isEmpty {
             let missing = conflicts.filter { $0.kind == .cloudOnly }.count
@@ -1117,24 +1117,24 @@ struct SteamCloudSection: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Text("Nothing is changed until you choose which to keep.")
+            Text("在你选择保留哪一份之前，不会改动任何内容。")
                 .font(.caption).foregroundStyle(.secondary)
-            Button("Keep the Steam Cloud saves…") { confirmCloud = true }
+            Button("保留 Steam 云存档…") { confirmCloud = true }
                 .confirmationDialog("Use the Steam Cloud version of \(Self.saves(conflicts.count)) on this device? This device's copies are saved first, in Files › Madeira › Steam Cloud Backups.",
                                     isPresented: $confirmCloud, titleVisibility: .visible) {
-                    Button("Use the Steam Cloud saves", role: .destructive) { Task { await steam.resolveCloud(appID, useCloud: true) } }
-                    Button("Cancel", role: .cancel) {}
+                    Button("使用 Steam 云存档", role: .destructive) { Task { await steam.resolveCloud(appID, useCloud: true) } }
+                    Button("取消", role: .cancel) {}
                 }
-            Button("Keep this device's saves…") { confirmDevice = true }
+            Button("保留本机存档…") { confirmDevice = true }
                 .confirmationDialog("Keep this device's version of \(Self.saves(conflicts.count))? Saves that differ replace Steam Cloud's for every device; the cloud's copies are saved first, in Files › Madeira › Steam Cloud Backups. Saves missing on this device stay missing, and Steam Cloud keeps them.",
                                     isPresented: $confirmDevice, titleVisibility: .visible) {
-                    Button("Keep this device's saves", role: .destructive) { Task { await steam.resolveCloud(appID, useCloud: false) } }
-                    Button("Cancel", role: .cancel) {}
+                    Button("保留本机存档", role: .destructive) { Task { await steam.resolveCloud(appID, useCloud: false) } }
+                    Button("取消", role: .cancel) {}
                 }
         } else if !audit.entries.isEmpty {
             let waiting = audit.count(.differ) + audit.count(.cloudOnly) + audit.count(.localOnly)
             if waiting == 0 {
-                Label("In sync", systemImage: "checkmark.icloud").foregroundStyle(.secondary)
+                Label("已同步", systemImage: "checkmark.icloud").foregroundStyle(.secondary)
             } else {
                 // One-sided leftovers: a file deleted on one side, or automatic sync turned off.
                 LabeledContent("Not synced", value: Self.saves(waiting))
@@ -1152,7 +1152,7 @@ struct SteamCloudSection: View {
         if let last = state.lastUpload, last > 0 {
             Text("Uploaded \(Self.saves(last)).").font(.caption).foregroundStyle(.secondary)
         }
-        Button("Sync now") { Task { await steam.syncCloud(appID) } }
+        Button("立即同步") { Task { await steam.syncCloud(appID) } }
     }
 }
 
@@ -1185,27 +1185,27 @@ struct SteamEntrySection: View {
         let downloads = SteamOwnedLibrary.enabled && managed
         let direct = entry.startsSteamGameDirectly
         Section {
-            Picker("Start with", selection: Binding(get: { direct ? SteamDirectStart.mode : "dock" }, set: { choose($0) })) {
+            Picker("启动方式", selection: Binding(get: { direct ? SteamDirectStart.mode : "dock" }, set: { choose($0) })) {
                 Text("Madeira Dock").tag("dock")
-                Text("The game").tag(SteamDirectStart.mode)
+                Text("该游戏").tag(SteamDirectStart.mode)
             }
             if direct {
                 // The game's own program, from Steam's launch configuration or chosen here.
                 if resolving && entry.steamProgram == nil {
                     LabeledContent("Program") { ProgressView() }
                 } else if programs.isEmpty && entry.steamProgram == nil {
-                    Text("No Windows program was found in this game's install folder.")
+                    Text("在此游戏的安装目录里没有找到 Windows 程序。")
                         .font(.caption).foregroundStyle(.orange)
                 } else {
-                    Picker("Program", selection: Binding(get: { entry.steamProgram ?? "" }, set: { pick($0) })) {
-                        if entry.steamProgram == nil { Text("Choose…").tag("") }
+                    Picker("程序", selection: Binding(get: { entry.steamProgram ?? "" }, set: { pick($0) })) {
+                        if entry.steamProgram == nil { Text("选择…").tag("") }
                         ForEach(pickerPrograms, id: \.self) { Text($0).tag($0) }
                     }.pickerStyle(.navigationLink)
                     if entry.steamProgramSource == "steam" {
                         if (entry.steamProgramArguments ?? "").isEmpty {
-                            Text("From Steam's launch configuration for this game.").font(.caption).foregroundStyle(.secondary)
+                            Text("来自 Steam 为此游戏设置的启动配置。").font(.caption).foregroundStyle(.secondary)
                         } else {
-                            Text("From Steam's launch configuration for this game, with its arguments.").font(.caption).foregroundStyle(.secondary)
+                            Text("来自 Steam 为此游戏设置的启动配置（含启动参数）。").font(.caption).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -1214,13 +1214,13 @@ struct SteamEntrySection: View {
                     Text("Madeira Dock needs Valve's client components. Download them in Settings › Steam › Madeira Dock.")
                         .font(.caption).foregroundStyle(.orange)
                 }
-                Toggle("Smaller JIT pool (512 MB) for this launch", isOn: $dock.compactPool)
+                Toggle("本次启动使用更小的 JIT 池（512 MB）", isOn: $dock.compactPool)
                 // The game's One-time installs choice (Madeira Dock, DockInstallers).
                 if DockInstallers.choiceEnabled, dock.installPrograms[appID] != nil {
-                    Picker("One-time installs", selection: Binding(get: { dock.installRunNext[appID] ?? true },
+                    Picker("一次性安装项", selection: Binding(get: { dock.installRunNext[appID] ?? true },
                                                                    set: { dock.setRunsInstallers(appID, $0) })) {
-                        Text("Run at next start").tag(true)
-                        Text("Skip").tag(false)
+                        Text("下次启动时运行").tag(true)
+                        Text("跳过").tag(false)
                     }.pickerStyle(.menu)
                     DockInstallRequestRows(dock: dock, appID: appID, name: entry.title)
                 }
@@ -1228,15 +1228,15 @@ struct SteamEntrySection: View {
             if let download {
                 SteamDownloadStatus(download: download)
                 switch download.state {
-                case .active, .queued: Button("Pause update") { steam.pause(appID) }
-                case .paused, .failed: Button("Resume update") { steam.install(appID) }
+                case .active, .queued: Button("暂停更新") { steam.pause(appID) }
+                case .paused, .failed: Button("继续更新") { steam.install(appID) }
                 }
             } else if downloads, steam.updateAvailable(appID: appID, installedBuild: games.builds[appID]) {
-                Button { steam.install(appID) } label: { Label("Update available — download", systemImage: "arrow.down.circle") }
+                Button { steam.install(appID) } label: { Label("有可用更新 — 下载", systemImage: "arrow.down.circle") }
                     .disabled(!steam.signedIn)
             }
             if downloads, download == nil {
-                Button { steam.repair(appID) } label: { Label("Repair installed files", systemImage: "arrow.triangle.2.circlepath") }
+                Button { steam.repair(appID) } label: { Label("修复已安装文件", systemImage: "arrow.triangle.2.circlepath") }
                     .disabled(!steam.signedIn)
                 Text("Checks installed content and downloads missing or changed files from the current Steam build.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -1245,12 +1245,12 @@ struct SteamEntrySection: View {
             if let freeSpace { LabeledContent("Free space on this device", value: formatBytes(freeSpace)) }
             if let status = dock.status {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Last Dock result").font(.caption).foregroundStyle(.secondary)
+                    Text("上次 Dock 结果").font(.caption).foregroundStyle(.secondary)
                     Text(status).font(.footnote)
                 }
             }
             if managed, download == nil {
-                Button("Uninstall", role: .destructive) { confirmUninstall = true }
+                Button("卸载", role: .destructive) { confirmUninstall = true }
             }
         } header: {
             Text("Steam")
@@ -1269,7 +1269,7 @@ struct SteamEntrySection: View {
         .task(id: "\(entry.steamStart ?? "dock") \(installed?.installed == true) \(download == nil)") { await resolveProgram() }
         .confirmationDialog("Uninstall \(entry.title)? Its downloaded files are deleted from this device. Saves stored elsewhere are kept.",
                             isPresented: $confirmUninstall, titleVisibility: .visible) {
-            Button("Uninstall", role: .destructive) {
+            Button("卸载", role: .destructive) {
                 if let installed { steam.uninstall(installed) }
                 uninstalled()
             }
