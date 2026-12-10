@@ -15,7 +15,13 @@ env:
 
 jobs:
   build:
-    runs-on: macos-26
+    # macos-26 常常抢不到机器（平台 15 分钟后直接取消），所以并行一条 macos-15 兜底：
+    # 两个镜像都自带 Xcode 26.6，谁先拿到机器谁出包。
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-15]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
 
     steps:
@@ -139,7 +145,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ideck-zh-build
+          name: ideck-zh-build-${{ matrix.runner }}
           path: |
             iDeck-zh-unsigned.ipa
             build.log
