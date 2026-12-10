@@ -86,16 +86,9 @@ jobs:
           echo "$(awk '$2=="iDeck-0.1.3-alpha.6-source.tar.gz"{print $1}' SHA256SUMS)  source.tar.gz" | sha256sum -c -
           mkdir -p srcx && tar xzf source.tar.gz -C srcx 'components/FEX*'
           for c in srcx/components/FEX*.tar.gz; do
-            n=$(basename "$c"); n=${n%.tar.gz}; n=${n%-*}
-            dest=$(printf '%s' "$n" | sed 's|--|/|g')
-            tmpd=$(mktemp -d)
-            tar xzf "$c" -C "$tmpd"
-            top=$(ls "$tmpd" | head -1)
-            mkdir -p "$dest"
-            cp -a "$tmpd/$top/." "$dest/"
-            rm -rf "$tmpd"
+            tar xzf "$c" -C .
           done
-          ls -la FEX/FEXCore/include/FEXCore/Config/Config.h
+          ls -la FEX/FEXCore/include/FEXCore/Config/Config.h FEX/External/fmt/include/fmt/format.h
           bash build/stage-licenses.sh
           echo "== staged =="; ls app/Madeira/*.a | wc -l; ls app/Madeira/x86_64-vcruntime | wc -l
           ls -la app/Frameworks/StikJIT.xcframework/ios-arm64/StikJIT.framework/StikJIT app/Madeira/prefix-template.tar.gz
