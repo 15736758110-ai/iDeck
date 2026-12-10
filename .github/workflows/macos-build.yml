@@ -91,9 +91,8 @@ jobs:
             tmpd=$(mktemp -d)
             tar xzf "$c" -C "$tmpd"
             top=$(ls "$tmpd" | head -1)
-            mkdir -p "$(dirname "$dest")"
-            rm -rf "$dest"
-            mv "$tmpd/$top" "$dest"
+            mkdir -p "$dest"
+            cp -a "$tmpd/$top/." "$dest/"
             rm -rf "$tmpd"
           done
           ls -la FEX/FEXCore/Config/Config.h
