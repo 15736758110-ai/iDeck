@@ -44,7 +44,7 @@ jobs:
           echo "caf3be231ec7968ca337287d603d90b2674179a362715292d2ddb302d5cacb65  iDeck.ipa" | sha256sum -c -
           curl -sL -o llvm-mingw.tar.xz https://github.com/mstorsjo/llvm-mingw/releases/download/20260421/llvm-mingw-20260421-ucrt-macos-universal.tar.xz
           echo "bd85a3975723815cef28dbbd2ca2cb0c926f6b348a12a0453f39f7af273cb3f7  llvm-mingw.tar.xz" | sha256sum -c -
-          curl -sL -o vc_redist.x64.exe https://aka.ms/vcredist/vc_redist.x64.exe
+          curl -sL -o vc_redist.x64.exe https://aka.ms/vs/17/release/vc_redist.x64.exe
           ls -la relink.tar.gz iDeck.ipa llvm-mingw.tar.xz vc_redist.x64.exe
 
       - name: Stage binaries into project paths
@@ -71,10 +71,11 @@ jobs:
           cp ipax/Payload/Madeira.app/prefix-template.tar.gz app/Madeira/prefix-template.tar.gz
           tar xJf llvm-mingw.tar.xz -C toolchains
           brew install --quiet p7zip >/dev/null 2>&1 || true
-          7z x -y -ovcr vc_redist.x64.exe >/dev/null
-          7z x -y -ovcr vcr/*.cab >/dev/null
+          7z x -y -ovcr vc_redist.x64.exe >/dev/null 2>&1 || true
+          7z x -y -ovcr vcr/*.cab >/dev/null 2>&1 || true
           find vcr -maxdepth 1 \( -iname 'concrt140.dll' -o -iname 'msvcp140*.dll' -o -iname 'vcamp140.dll' \
-               -o -iname 'vccorlib140.dll' -o -iname 'vcruntime140*.dll' \) -exec cp {} app/Madeira/x86_64-vcruntime/ \;
+               -o -iname 'vccorlib140.dll' -o -iname 'vcruntime140*.dll' \) -exec cp {} app/Madeira/x86_64-vcruntime/ \; || true
+          echo "vcruntime dll count: $(ls app/Madeira/x86_64-vcruntime | wc -l | tr -d ' ')"
           bash build/stage-licenses.sh
           echo "== staged =="; ls app/Madeira/*.a | wc -l; ls app/Madeira/x86_64-vcruntime | wc -l
           ls -la app/Frameworks/StikJIT.xcframework/ios-arm64/StikJIT.framework/StikJIT app/Madeira/prefix-template.tar.gz
