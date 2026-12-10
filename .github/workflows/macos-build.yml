@@ -87,12 +87,21 @@ jobs:
           unzip -oq iDeck.ipa 'Payload/Madeira.app/Frameworks/StikJIT.framework/StikJIT' \
                     'Payload/Madeira.app/prefix-template.tar.gz' \
                     'Payload/Madeira.app/aarch64-windows/*' 'Payload/Madeira.app/i386-windows/*' \
+                    'Payload/Madeira.app/arm64ec-windows/*' 'Payload/Madeira.app/d3d12/*' \
                     'Payload/Madeira.app/Steam64Compatibility/*' -d ipax
           cp ipax/Payload/Madeira.app/Frameworks/StikJIT.framework/StikJIT \
              app/Frameworks/StikJIT.xcframework/ios-arm64/StikJIT.framework/StikJIT
           cp ipax/Payload/Madeira.app/prefix-template.tar.gz app/Madeira/prefix-template.tar.gz
           cp -R ipax/Payload/Madeira.app/aarch64-windows app/Madeira/
           cp -R ipax/Payload/Madeira.app/i386-windows app/Madeira/
+          # arm64ec-windows：Steam64 的 64 位 Windows 运行库，官方 246MB / 264 个 DLL，
+          # d3d12：官方 29MB，含 libmetalirconverter.dylib。
+          # 仓库里这两目录只有零星几个文件，漏了就是「缺少经核验的 Steam64 兼容组件」+ 包小 270MB。
+          cp -R ipax/Payload/Madeira.app/arm64ec-windows app/Madeira/
+          cp -R ipax/Payload/Madeira.app/d3d12 app/Madeira/
+          echo "arm64ec-windows 文件数: $(find app/Madeira/arm64ec-windows -type f | wc -l | tr -d ' ')"
+          echo "d3d12 文件数: $(find app/Madeira/d3d12 -type f | wc -l | tr -d ' ')"
+          ls -l app/Madeira/d3d12/libmetalirconverter.dylib || echo "缺 libmetalirconverter.dylib"
           cp -R ipax/Payload/Madeira.app/Steam64Compatibility app/Madeira/
           tar xJf llvm-mingw.tar.xz -C toolchains
           brew install --quiet p7zip >/dev/null 2>&1 || true
