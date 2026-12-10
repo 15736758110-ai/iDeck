@@ -39,7 +39,7 @@ enum OnboardingRules {
     static let revision = 3
 
     /// `env.MADEIRA_ONBOARDING = 0` (madeira.cfg or the environment) never opens
-    /// setup and hides "Run setup again". On by default.
+    /// setup and hides "重新运行设置". On by default.
     static var enabled: Bool { MadeiraConfig.flag("MADEIRA_ONBOARDING") }
 
     enum Step: String, CaseIterable {
@@ -165,7 +165,7 @@ enum OnboardingRules {
         go(following)
     }
 
-    /// "Skip setup" on the welcome page: done, and not shown again.
+    /// "跳过设置" on the welcome page: done, and not shown again.
     func skip() {
         UserDefaults.standard.set(OnboardingRules.revision, forKey: OnboardingRules.revisionKey)
         LogStore.shared.log("[onboarding] skipped")
@@ -215,7 +215,7 @@ struct OnboardingView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     if let position = OnboardingRules.position(of: model.step, in: model.steps), position.count > 1 {
-                        Text("Step \(position.number) of \(position.count)")
+                        Text("第 \(position.number) 步，共 \(position.count) 步")
                             .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
                     }
                     switch model.step {
@@ -294,7 +294,7 @@ struct OnboardingView: View {
                 .foregroundStyle(done ? .secondary : .primary)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(done ? Text("Done") : Text(""))
+        .accessibilityValue(done ? Text("完成") : Text(""))
     }
 
     // MARK: Pages
@@ -304,13 +304,13 @@ struct OnboardingView: View {
             Image(systemName: "gamecontroller.fill").font(.system(size: 52)).foregroundStyle(.tint).accessibilityHidden(true)
             if model.since > 0 {
                 // After an update: only the pages added since this device last ran setup.
-                Text("New in Madeira").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                Text("Since you last ran setup, Madeira has something new to set up:").font(.title3)
+                Text("Madeira 新功能").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                Text("自上次运行设置以来，Madeira 有新的内容需要配置：").font(.title3)
             } else {
-                Text("Welcome to Madeira").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                Text("Madeira runs Windows games on your \(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone").")
+                Text("欢迎使用 Madeira").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                Text("Madeira 可在你的 \(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone") 上运行 Windows 游戏。")
                     .font(.title3)
-                Text("A few optional steps get you ready:").foregroundStyle(.secondary)
+                Text("下面几步可帮你完成准备（按需选择）：").foregroundStyle(.secondary)
             }
             let pages = model.steps
             let offered: [LocalizedStringKey] =
@@ -320,8 +320,8 @@ struct OnboardingView: View {
                 + (pages.contains(.dockClient) ? ["Download Valve's Steam client components for Madeira Dock."] : [])
                 + (pages.contains(.wineMono) ? ["Download Wine Mono, for games built on .NET Framework."] : [])
             ForEach(offered.indices, id: \.self) { index in point(index + 1, offered[index]) }
-            primary("Get started", symbol: "arrow.right") { model.next() }.padding(.top, 8)
-            secondary("Skip setup") { model.skip() }
+            primary("开始", symbol: "arrow.right") { model.next() }.padding(.top, 8)
+            secondary("跳过设置") { model.skip() }
         }
     }
 
@@ -331,10 +331,10 @@ struct OnboardingView: View {
     private var localDevVPNPage: some View {
         VStack(alignment: .leading, spacing: 18) {
             header("Install LocalDevVPN", symbol: "network")
-            Text("Madeira enables JIT through LocalDevVPN, a free app that gives Madeira a network path to this \(device). Install it from the App Store, then come back.")
+            Text("Madeira 通过 LocalDevVPN 启用 JIT；这是一款免费 App，为 Madeira 提供通往本机的网络通路。请先从 App Store 安装，然后回来。")
                 .fixedSize(horizontal: false, vertical: true)
             if localDevVPNInstalled {
-                Label("LocalDevVPN is installed", systemImage: "checkmark.circle.fill")
+                Label("已安装 LocalDevVPN", systemImage: "checkmark.circle.fill")
                     .font(.headline).foregroundStyle(.green)
                 primary("Continue", symbol: "arrow.right") { model.next() }
             } else {
@@ -365,7 +365,7 @@ struct OnboardingView: View {
     private var jitChoices: some View {
         VStack(alignment: .leading, spacing: 18) {
             header("Set up JIT", symbol: "bolt.fill")
-            Text("JIT lets Madeira run Windows code. Choose how your \(device) gets it.")
+            Text("JIT 让 Madeira 能够运行 Windows 代码。请选择本机的启用方式。")
             VStack(spacing: 12) {
                 jitChoice("In-app", symbol: "iphone.radiowaves.left.and.right",
                           detail: !OnDevicePairing.isSupported ? "Needs iOS 27 or later."
@@ -395,7 +395,7 @@ struct OnboardingView: View {
                       done: pairedOnDevice)
             }
             if pairedOnDevice {
-                Label("Paired on this \(device)", systemImage: "checkmark.circle.fill")
+                Label("已在本机完成配对", systemImage: "checkmark.circle.fill")
                     .font(.headline).foregroundStyle(.green)
                 vpnNote
                 primary("Continue", symbol: "arrow.right") { useBuiltIn() }
@@ -418,10 +418,10 @@ struct OnboardingView: View {
                 point(2, "Save it to Files or AirDrop it to this \(device).", done: fileImported)
                 point(3, "Tap **Choose pairing file** and pick it.", done: fileImported)
             }
-            Label("The pairing file is kept in this \(device)'s Keychain.", systemImage: "lock.fill")
+            Label("配对文件保存在本机钥匙串中。", systemImage: "lock.fill")
                 .font(.subheadline).foregroundStyle(.secondary)
             if fileImported {
-                Label("Pairing file imported", systemImage: "checkmark.circle.fill")
+                Label("配对文件已导入", systemImage: "checkmark.circle.fill")
                     .font(.headline).foregroundStyle(.green)
                 vpnNote
                 primary("Continue", symbol: "arrow.right") { useBuiltIn() }
@@ -461,7 +461,7 @@ struct OnboardingView: View {
 
     private var vpnNoteLabel: some View {
         Label {
-            Text("Before you play, connect [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044). Madeira enables JIT through it.")
+            Text("开始游玩前，请先连接 [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044)。Madeira 通过它启用 JIT。")
         } icon: {
             Image(systemName: "network")
         }
@@ -537,7 +537,7 @@ struct OnboardingView: View {
     private var shortcutPage: some View {
         VStack(alignment: .leading, spacing: 18) {
             header("Connect automatically", symbol: "bolt.horizontal.circle")
-            Text("With the \(JITNetworkShortcut.name) shortcut, Enable JIT connects LocalDevVPN for you, turns Cellular Data off while there's no Wi-Fi, and puts both back, along with any VPN you were using, once the game starts.")
+            Text("配合 \(JITNetworkShortcut.name) 快捷指令，「启用 JIT」会替你连接 LocalDevVPN：没有 Wi-Fi 时关闭蜂窝数据，游戏启动后连同你原先使用的 VPN 一起恢复。")
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 14) {
                 point(1, "Install [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044).",
@@ -547,14 +547,14 @@ struct OnboardingView: View {
             }
             if let url = JITShortcutFile.url {
                 ShareLink(item: url) {
-                    Label("Add the shortcut", systemImage: "square.and.arrow.up")
+                    Label("添加快捷指令", systemImage: "square.and.arrow.up")
                         .fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 36)
                 }
                 .buttonStyle(.bordered).controlSize(.large)
-                Text("Choose Shortcuts in the share sheet. Replace an older Madeira JIT shortcut rather than creating a second copy.")
+                Text("在分享菜单里选「快捷指令」。若已有旧版 Madeira JIT 快捷指令，请直接替换，不要重复新建。")
                     .font(.footnote)
             }
-            Toggle("Use it for JIT", isOn: $shortcut.enabled)
+            Toggle("将它用于 JIT", isOn: $shortcut.enabled)
                 .padding(.horizontal, 14).padding(.vertical, 10)
                 .background(Color(uiColor: .secondarySystemGroupedBackground),
                             in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -567,24 +567,24 @@ struct OnboardingView: View {
 
     private var signInPage: some View {
         VStack(alignment: .leading, spacing: 18) {
-            header("Sign in to Steam", symbol: "person.crop.circle.badge.checkmark")
+            header("登录 Steam", symbol: "person.crop.circle.badge.checkmark")
             Text(model.steps.contains(.dockClient)
                  ? "When you start a game with Madeira Dock, Madeira hands this sign-in to Valve's own Steam client, which signs in and checks your license."
                  : "Madeira keeps a Steam sign-in so it can start your Steam games with your own account.")
             VStack(alignment: .leading, spacing: 10) {
-                Label("Your password goes only to Steam and is never saved.", systemImage: "lock.fill")
-                Label("The sign-in is kept in this device's Keychain until you sign out.", systemImage: "iphone")
+                Label("密码只会提交给 Steam，不会被保存。", systemImage: "lock.fill")
+                Label("登录状态保存在本机钥匙串中，直到你退出登录。", systemImage: "iphone")
             }.font(.subheadline).foregroundStyle(.secondary)
             if let name = signIn.accountName {
-                Label("Signed in as \(name)", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(.green)
+                Label("已登录：\(name)", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(.green)
                 primary("Continue", symbol: "arrow.right") { model.next() }
                 secondary("Use a different account") {
                     LogStore.shared.log("[onboarding] sign-in replaced")
                     signIn.signOut(); showSignIn = true
                 }
             } else {
-                primary("Sign in to Steam", symbol: "person.crop.circle") { showSignIn = true }
-                secondary("Set up later") { model.next() }
+                primary("登录 Steam", symbol: "person.crop.circle") { showSignIn = true }
+                secondary("稍后设置") { model.next() }
             }
         }
     }
@@ -592,13 +592,13 @@ struct OnboardingView: View {
     private var dockClientPage: some View {
         VStack(alignment: .leading, spacing: 18) {
             header("Prepare Madeira Dock", symbol: "shippingbox")
-            Text("Madeira Dock starts your installed Steam games through Valve's own Steam client, without the Steam desktop window. It needs the client's components, which Madeira downloads from Valve.")
+            Text("Madeira Dock 通过 Valve 官方 Steam 客户端启动你已安装的游戏，不显示 Steam 桌面窗口；它需要客户端组件，由 Madeira 从 Valve 下载。")
             if dock.clientInstalled {
-                Label("Valve's client components are installed.", systemImage: "checkmark.circle.fill")
+                Label("Valve 客户端组件已安装。", systemImage: "checkmark.circle.fill")
                     .font(.headline).foregroundStyle(.green)
                 primary("Continue", symbol: "arrow.right") { model.next() }
             } else {
-                Text("About 73 MB from Valve's update servers, checked against pinned SHA-256 sums. No Windows session runs for this.")
+                Text("从 Valve 更新服务器下载约 73 MB，并用固定的 SHA-256 校验值核对；此步不会启动 Windows 运行环境。")
                     .font(.subheadline).foregroundStyle(.secondary)
                 if dock.preparing {
                     HStack(spacing: 12) { ProgressView(); Text(dock.progress).foregroundStyle(.secondary) }
@@ -612,7 +612,7 @@ struct OnboardingView: View {
                     }
                 }
                 // A running download continues; Settings › Steam › Madeira Dock shows it.
-                secondary("Set up later") { model.next() }
+                secondary("稍后设置") { model.next() }
             }
         }
     }
@@ -622,13 +622,13 @@ struct OnboardingView: View {
     private var wineMonoPage: some View {
         VStack(alignment: .leading, spacing: 18) {
             header("Add .NET Framework support", symbol: "shippingbox.and.arrow.backward")
-            Text("Some Windows games are built on Microsoft's .NET Framework. Madeira runs them on Wine Mono, the Wine project's open-source .NET runtime.")
+            Text("部分 Windows 游戏基于微软 .NET Framework 构建；Madeira 用 Wine 项目的开源 .NET 运行时 Wine Mono 来运行它们。")
             if mono.installed {
-                Label("Wine Mono is installed.", systemImage: "checkmark.circle.fill")
+                Label("Wine Mono 已安装。", systemImage: "checkmark.circle.fill")
                     .font(.headline).foregroundStyle(.green)
                 primary("Continue", symbol: "arrow.right") { model.next() }
             } else {
-                Text("Madeira downloads it from WineHQ: about 42 MB, about 130 MB once installed. Most games do not need it; you can also add it later in Settings.")
+                Text("Madeira 会从 WineHQ 下载：约 42 MB，安装后约 130 MB。多数游戏并不需要；也可以稍后在设置里添加。")
                     .font(.subheadline).foregroundStyle(.secondary)
                 switch mono.phase {
                 case .downloading(let f), .installing(let f):
@@ -645,7 +645,7 @@ struct OnboardingView: View {
                         mono.install()
                     }
                 }
-                secondary("Set up later") { model.next() }
+                secondary("稍后设置") { model.next() }
             }
         }
     }
@@ -654,15 +654,15 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 18) {
             header("You're all set", symbol: "checkmark.seal.fill")
             if model.steps.contains(.jit) {
-                Text("You can change the JIT method or import a pairing file from Settings › JIT.")
+                Text("可在「设置 › JIT」中更换 JIT 方式或导入配对文件。")
             }
             if model.steps.contains(.dockClient) {
-                Text("Settings › Steam › Madeira Dock lists the Steam games installed in Madeira's drive_c and starts them.")
+                Text("「设置 › Steam › Madeira Dock」会列出装在 Madeira 的 drive_c 里的 Steam 游戏并启动它们。")
             }
             if model.steps.contains(.wineMono) {
-                Text("Settings › .NET Framework downloads or removes Wine Mono.")
+                Text("「设置 › .NET Framework」可下载或移除 Wine Mono。")
             }
-            Text("You can run this setup again from Settings › JIT or Settings › Steam.").foregroundStyle(.secondary)
+            Text("可在「设置 › JIT」或「设置 › Steam」中重新运行本设置。").foregroundStyle(.secondary)
             primary("Go to your library", symbol: "square.grid.2x2.fill") { model.finish() }
         }
     }
@@ -672,7 +672,7 @@ struct OnboardingView: View {
 
 /// The library's Steam settings: the signed-in account, Sign in / Sign out
 /// (SteamSignIn; the token stays in its Keychain store), Madeira Dock's sheet
-/// and "Run setup again".
+/// and "重新运行设置".
 struct SteamSettingsSection: View {
     /// Opens Steam sign-in or Madeira Dock. LibraryView presents the sheet from the
     /// Settings Form: a sheet attached to this section closed again as soon as it
@@ -690,9 +690,9 @@ struct SteamSettingsSection: View {
         Section {
             if let name = signIn.accountName {
                 LabeledContent("Signed in as", value: name)
-                Button("Sign out of Steam", role: .destructive) { confirmSignOut = true }
+                Button("退出 Steam 登录", role: .destructive) { confirmSignOut = true }
             } else {
-                Button { open(.steamSignIn) } label: { Label("Sign in to Steam", systemImage: "person.crop.circle.badge.plus") }
+                Button { open(.steamSignIn) } label: { Label("登录 Steam", systemImage: "person.crop.circle.badge.plus") }
             }
             if MadeiraDock.enabled {
                 Button { open(.dock) } label: { Label("Madeira Dock", systemImage: "shippingbox") }
@@ -701,15 +701,15 @@ struct SteamSettingsSection: View {
                 }
             }
             if onboarding.available {
-                Button { onboarding.rerun() } label: { Label("Run setup again", systemImage: "wand.and.stars") }
+                Button { onboarding.rerun() } label: { Label("重新运行设置", systemImage: "wand.and.stars") }
             }
         } header: {
             Text("Steam")
         } footer: {
-            Text("Madeira keeps a Steam sign-in token in this device's Keychain, for this device only. Signing out removes it.")
+            Text("Steam 登录令牌只保存在本机钥匙串中，仅限本机使用；退出登录即清除。")
         }
         .confirmationDialog("Sign out of Steam?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button("Sign out", role: .destructive) { signIn.signOut() }
+            Button("退出登录", role: .destructive) { signIn.signOut() }
         }
         .onAppear { signIn.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: SteamSignIn.didChange)) { _ in signIn.refresh() }

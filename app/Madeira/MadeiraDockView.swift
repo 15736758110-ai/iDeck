@@ -171,69 +171,69 @@ struct MadeiraDockView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Madeira Dock starts an installed Steam game through Valve's own Steam client, without the Steam desktop window. Valve's client signs in with your account and decides whether the game may run.")
+                    Text("Madeira Dock 通过 Valve 官方 Steam 客户端启动已安装的游戏，不显示 Steam 桌面窗口；由 Valve 客户端使用你的账号登录，并决定该游戏能否运行。")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
-                Section("Steam account") {
+                Section("Steam 账号") {
                     if let name = signIn.accountName {
-                        LabeledContent("Signed in", value: name)
+                        LabeledContent("已登录", value: name)
                     } else {
-                        Button("Sign in to Steam") { showSignIn = true }
+                        Button("登录 Steam") { showSignIn = true }
                     }
                 }
                 Section {
                     if dock.clientInstalled {
-                        Label("Valve's client components are installed", systemImage: "checkmark.circle")
+                        Label("Valve 客户端组件已安装", systemImage: "checkmark.circle")
                     } else if dock.preparing {
                         HStack(spacing: 12) { ProgressView(); Text(dock.progress).foregroundStyle(.secondary) }
                     } else {
-                        Button("Download Valve's client components (about 73 MB)") { dock.prepareClient() }
+                        Button("下载 Valve 客户端组件（约 73 MB）") { dock.prepareClient() }
                     }
-                } header: { Text("Steam client") } footer: {
-                    Text("Downloaded from Valve's update servers and checked against pinned SHA-256 sums. Existing Steam files are kept.")
+                } header: { Text("Steam 客户端") } footer: {
+                    Text("从 Valve 更新服务器下载，并用固定的 SHA-256 校验值核对；现有 Steam 文件会保留。")
                 }
                 Section {
                     if dock.games.isEmpty {
-                        Text("No installed Steam games were found in the Steam library in drive_c.").foregroundStyle(.secondary)
+                        Text("在 drive_c 的 Steam 库中没有找到已安装的游戏。").foregroundStyle(.secondary)
                     }
                     ForEach(dock.games) { game in
                         Button { start(game, dock.compactPool); dismiss() } label: {
                             HStack {
                                 Text(game.name)
                                 Spacer()
-                                if !game.installed { Text("Not fully installed").font(.caption).foregroundStyle(.secondary) }
+                                if !game.installed { Text("未完全安装").font(.caption).foregroundStyle(.secondary) }
                             }
                         }
                         .disabled(!game.installed || !dock.clientInstalled || !signIn.signedIn)
                     }
-                    Toggle("Smaller JIT pool (512 MB) for this launch", isOn: $dock.compactPool)
-                } header: { Text("Installed games") } footer: {
-                    Text("Games Steam's client has installed in this prefix. Only Steam's default launch option is used.")
+                    Toggle("本次启动使用较小的 JIT 池（512 MB）", isOn: $dock.compactPool)
+                } header: { Text("已安装的游戏") } footer: {
+                    Text("Steam 客户端安装在此前缀中的游戏；仅使用 Steam 的默认启动选项。")
                 }
                 if !dock.installPrograms.isEmpty {
                     Section {
                         ForEach(dock.games.filter { dock.installPrograms[$0.id] != nil }) { game in
                             Picker(game.name, selection: Binding(get: { dock.installRunNext[game.id] ?? true },
                                                                  set: { dock.setRunsInstallers(game.id, $0) })) {
-                                Text("Run at next start").tag(true)
-                                Text("Skip").tag(false)
+                                Text("下次启动时运行").tag(true)
+                                Text("跳过").tag(false)
                             }
                             .pickerStyle(.menu)
                             DockInstallRequestRows(dock: dock, appID: game.id, name: game.name)
                         }
-                    } header: { Text("One-time installs") } footer: {
-                        Text("Programs from a game's Steam install script, such as runtime setups, that Steam's desktop client runs before a first start. A Dock start runs the ones not yet recorded as done before Valve's client starts; the choice then changes to Skip. Record as done and Reset take effect at the game's next Dock start.")
+                    } header: { Text("一次性安装项") } footer: {
+                        Text("游戏 Steam 安装脚本内的程序（如运行库安装），由 Steam 桌面客户端在首次启动前运行。Dock 启动会在 Valve 客户端启动前执行尚未标记为完成的项目，之后该项会变为「跳过」。「标记为已完成」和「重置」在游戏下次 Dock 启动时生效。")
                     }
                 }
                 if let status = dock.status {
-                    Section("Dock status") { Text(status) }
+                    Section("Dock 状态") { Text(status) }
                 }
                 if let error = dock.error {
                     Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
                 }
             }
             .navigationTitle("Madeira Dock").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } } }
             .onAppear { dock.refresh(); signIn.refresh() }
             .sheet(isPresented: $showSignIn) { SteamSignInView() }
         }
@@ -262,26 +262,26 @@ struct DockInstallRequestRows: View {
                          : "Next start: one-time installs removed, then installed again.")
                         .font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Cancel") { dock.setInstallRequest(appID, nil) }.font(.caption)
+                    Button("取消") { dock.setInstallRequest(appID, nil) }.font(.caption)
                 }
             } else {
-                Button("Record as done…") { confirmRecord = true }
-                Button("Reset one-time installs…", role: .destructive) { confirmReset = true }
+                Button("标记为已完成…") { confirmRecord = true }
+                Button("重置一次性安装项…", role: .destructive) { confirmReset = true }
             }
         }
         .confirmationDialog("Record \(name)'s one-time installs as done?", isPresented: $confirmRecord, titleVisibility: .visible) {
-            Button("Record as done") { dock.setInstallRequest(appID, .record) }
+            Button("标记为已完成") { dock.setInstallRequest(appID, .record) }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("For an installer that finished its work but never closed, so Madeira never saw it end. At the next start the game's own install-script programs are recorded as done, as a finished run would be, and are not run again. Nothing is installed or removed.")
+            Text("适用于已经完成工作却始终没有退出的安装程序，Madeira 因此没看到它结束。下次启动时，游戏自带的安装脚本程序会被标记为已完成（如同正常跑完），不再重复执行。不会安装或删除任何内容。")
         }
         // madeira-bcd: a reset removes what the installers put in (DockReset.swift), into a backup.
         .confirmationDialog("Reset \(name)'s one-time installs?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Reset at next start", role: .destructive) { dock.setInstallRequest(appID, .reset) }
-            Button("Reset and sign out of Rockstar", role: .destructive) { dock.setInstallRequest(appID, .resetSignOut) }
+            Button("下次启动时重置", role: .destructive) { dock.setInstallRequest(appID, .reset) }
+            Button("重置并退出 Rockstar 登录", role: .destructive) { dock.setInstallRequest(appID, .resetSignOut) }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("At the next start Madeira removes what the one-time installs put into Wine: the Rockstar Games Launcher, Social Club, the Visual C++ 2015-2022 runtimes (x86 and x64) and the Vulkan runtime. That start then runs only the installers again, as on a new device; after it, restart Madeira and start the game. Games sharing these installs (GTA V, Red Dead Redemption 2) install them again at their next start too. The game files and saves stay. Everything removed is kept in the madeira-reset-backup folder in Madeira's Documents. Sign out also removes the Rockstar sign-in.")
+            Text("下次启动时，Madeira 会移除一次性安装写入 Wine 的内容：Rockstar Games Launcher、Social Club、Visual C++ 2015-2022 运行库（x86 与 x64）以及 Vulkan 运行时。该次启动只重新运行安装程序，如同新设备；之后请重启 Madeira 再启动游戏。共用这些安装项的游戏（GTA V、荒野大镖客 2）下次启动时也会重新安装。游戏文件与存档保留；被移除的内容都保存在 Madeira 文稿中的 madeira-reset-backup 文件夹。退出登录也会移除 Rockstar 登录。")
         }
     }
 }

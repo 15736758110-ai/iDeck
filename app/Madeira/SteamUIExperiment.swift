@@ -422,8 +422,8 @@ struct IDeckAddressCapacity {
             && mapEnd >= minMapGB << 30 && freeBytes >= (1 << 32) + (minFreeGB << 30)
     }
     var detail: String {
-        allowsWindow ? "A 4 GiB WoW64 window plus the configured margin fits the current free-VA total. Runtime reservation may still fail."
-            : "Insufficient virtual address space for 32-bit Steam: \(freeBytes >> 20) MiB free; one child needs 4096 MiB plus \(minFreeGB) GiB headroom (minimum map \(minMapGB) GiB). This is address space, not free storage or physical RAM. Reopen iDeck and check again. This signing/device layout may be unsupported; do not lower the guard or reinstall Steam to bypass it."
+        allowsWindow ? "当前空闲虚拟地址总量可容纳 4 GiB WoW64 窗口加配置余量；运行时预留仍可能失败。"
+            : "32 位 Steam 的虚拟地址空间不足：当前空闲 \(freeBytes >> 20) MiB；单个子进程需要 4096 MiB 加上 \(minFreeGB) GiB 余量（映射下限 \(minMapGB) GiB）。这是地址空间，不是可用存储或物理内存。请重新打开 iDeck 再检查。当前签名/设备布局可能不受支持；不要为了绕过而降低防护或重装 Steam。"
     }
 }
 
@@ -465,13 +465,13 @@ enum IDeckPrerequisite: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .runtime: return "Local runtime"
-        case .steam: return "Steam & browser files"
-        case .signing: return "Development signing"
-        case .pairing: return "JIT setup"
-        case .connection: return "Device connection"
-        case .jit: return "JIT for this session"
-        case .addressSpace: return "32-bit address space"
+        case .runtime: return "本地运行时"
+        case .steam: return "Steam 与浏览器文件"
+        case .signing: return "开发签名"
+        case .pairing: return "JIT 设置"
+        case .connection: return "设备连接"
+        case .jit: return "本次会话的 JIT"
+        case .addressSpace: return "32 位地址空间"
         }
     }
 }
@@ -500,15 +500,15 @@ struct IDeckPreflight {
         }
         let configured = jitReady || (builtIn && helper && paired)
         var rows = [
-            result(.runtime, runtime, "The local Windows runtime is prepared.", "Prepare the local runtime first. Existing files are preserved."),
-            result(.steam, steam, "Steam, steamclient, steamwebhelper and CEF are present with the correct architecture.", "Add a complete compatible Windows Steam client, including its browser files."),
-            result(.signing, signing == true || jitReady, "This copy permits the debugging required by JIT.", signing == false ? "Re-sign with a development profile that allows debugging." : "Signing could not be verified. Enable JIT to verify this session."),
-            result(.pairing, configured, jitReady ? "JIT is confirmed for this session." : "Built-in helper and a saved pairing file are present. Activation verifies the pairing.", builtIn ? (helper ? "Pair this device or import its pairing file in JIT setup." : "The built-in JIT helper is unavailable. Check JIT setup.") : (externalJIT ? "StikDebug is installed. Enable JIT to verify its external pairing." : "Install StikDebug or select Built-in StikJIT in JIT setup.")),
-            result(.connection, connection || jitReady, connection ? "The device's local debug connection is reachable." : "JIT is already active; reconnect when enabling a new session.", "Connect LocalDevVPN, then check again."),
-            result(.jit, jitReady && freshSession, "JIT is active and a fresh Steam session can start.", !freshSession ? "A session is active or has already used this app run. Reopen iDeck before a new launch." : "Enable JIT, return to iDeck, then check again.")
+            result(.runtime, runtime, "本地 Windows 运行时已就绪。", "请先准备本地运行时；现有文件会保留。"),
+            result(.steam, steam, "Steam、steamclient、steamwebhelper 与 CEF 均已就位，架构正确。", "请添加完整的兼容 Windows 版 Steam 客户端（含其浏览器文件）。"),
+            result(.signing, signing == true || jitReady, "此副本允许 JIT 所需的调试。", signing == false ? "请用允许调试的开发描述文件重新签名。" : "无法验证签名；请启用 JIT 以验证本次会话。"),
+            result(.pairing, configured, jitReady ? "本次会话的 JIT 已确认。" : "内置助手与已保存的配对文件都在，激活后会校验配对。", builtIn ? (helper ? "请配对本机，或在 JIT 设置中导入配对文件。" : "内置 JIT 助手不可用，请检查 JIT 设置。") : (externalJIT ? "已安装 StikDebug；请启用 JIT 以校验其外部配对。" : "请安装 StikDebug，或在 JIT 设置中选择内置 StikJIT。")),
+            result(.connection, connection || jitReady, connection ? "设备的本地调试连接可达。" : "JIT 已激活；开启新会话时请重新连接。", "请连接 LocalDevVPN 后重新检查。"),
+            result(.jit, jitReady && freshSession, "JIT 已激活，可以启动新的 Steam 会话。", !freshSession ? "已有会话在运行，或本次 App 运行已用过 JIT；新启动前请重新打开 iDeck。" : "请启用 JIT，返回 iDeck 后重新检查。")
         ]
         rows.append(.init(id: .addressSpace, status: capacity?.allowsWindow == false ? .needsAction : .passed,
-            detail: capacity?.detail ?? "Address-space snapshot unavailable; the runtime will check again. JIT alone does not prove a 32-bit child can start."))
+            detail: capacity?.detail ?? "地址空间快照不可用，运行时会再检查一次；仅靠 JIT 并不能证明 32 位子进程可以启动。"))
         return rows
     }
     var canLaunch: Bool { results.allSatisfy { $0.status == .passed } }
@@ -522,10 +522,10 @@ enum IDeckSetupStep: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .steam: return "Install Steam"
-        case .connection: return "Connect LocalDevVPN"
-        case .pairing: return "Pair this device"
-        case .jit: return "Enable JIT"
+        case .steam: return "安装 Steam"
+        case .connection: return "连接 LocalDevVPN"
+        case .pairing: return "配对本机"
+        case .jit: return "启用 JIT"
         }
     }
 }
@@ -685,7 +685,7 @@ import UIKit
         Task { @MainActor in
             var connection = false
             for (index, step) in IDeckPrerequisite.allCases.enumerated() {
-                prerequisites[index] = .init(id: step, status: .checking, detail: "Checking…")
+                prerequisites[index] = .init(id: step, status: .checking, detail: "检查中…")
                 await Task.yield()
                 if step == .connection {
                     connection = await withCheckedContinuation { continuation in
@@ -941,7 +941,7 @@ import UIKit
                     "env.MADEIRA_STEAM_UI_STRICT_RESERVATIONS": "1", "env.MADEIRA_FRONTEND": "0",
                     "env.MADEIRA_CONTROLS_XBOX_DEFAULT": "1", "pool-split": "1", "pool-low": "1"] {
                     guard MadeiraConfig.set(key, value) else {
-                        throw NSError(domain: "iDeck", code: 5, userInfo: [NSLocalizedDescriptionKey: "Could not save runtime settings."])
+                        throw NSError(domain: "iDeck", code: 5, userInfo: [NSLocalizedDescriptionKey: "无法保存运行时设置。"])
                     }
                 }
                 refresh()
@@ -969,7 +969,7 @@ struct IDeckLauncher: View {
     private var flow: IDeckSetupFlow { .init(checks: state.prerequisites, restartRequired: state.repairRequiresRestart) }
     private var busy: Bool { state.checkingPrerequisites || state.preparing || jit.busy || pairing.active }
     private var launchEnabled: Bool { state.prerequisitesPassed && flow.launchReady && !busy }
-    private func detail(_ id: IDeckPrerequisite) -> String { state.prerequisites.first { $0.id == id }?.detail ?? "Checking…" }
+    private func detail(_ id: IDeckPrerequisite) -> String { state.prerequisites.first { $0.id == id }?.detail ?? "检查中…" }
     private func canAct(_ step: IDeckSetupStep) -> Bool {
         guard !busy, flow.actionable(step) else { return false }
         if step == .steam { return state.canManageEnvironment }
@@ -989,26 +989,26 @@ struct IDeckLauncher: View {
     }
     private func actionTitle(_ step: IDeckSetupStep) -> String {
         switch step {
-        case .steam: return SteamUIExperiment.steam64 ? "Install / Repair Steam64" : "Install Steam64"
+        case .steam: return SteamUIExperiment.steam64 ? "安装 / 修复 Steam64" : "安装 Steam64"
         case .connection: return LocalDevVPN.actionTitle
-        case .pairing: return OnDevicePairing.isSupported ? "Pair in iDeck" : "Import pairing file"
-        case .jit: return "Enable JIT"
+        case .pairing: return OnDevicePairing.isSupported ? "在 iDeck 中配对" : "导入配对文件"
+        case .jit: return "启用 JIT"
         }
     }
     private func description(_ step: IDeckSetupStep) -> String {
         switch step {
         case .steam:
-            if state.repairRequiresRestart { return "Steam is installed. Fully close iDeck in the app switcher, then reopen it to continue." }
-            if flow.complete(step) { return "Steam and its browser are ready." }
-            return "Downloads Steam and its browser from Valve and prepares the local runtime automatically. Keep iDeck open. Existing accounts, games and saves are preserved."
+            if state.repairRequiresRestart { return "Steam 已安装。请在 App 切换器里彻底关闭 iDeck，再重新打开以继续。" }
+            if flow.complete(step) { return "Steam 及其内置浏览器已就绪。" }
+            return "从 Valve 下载 Steam 及其浏览器，并自动准备本地运行时。请保持 iDeck 打开；现有账号、游戏和存档都会保留。"
         case .connection:
-            return flow.complete(step) ? "The device connection is ready." : "Open LocalDevVPN, tap Connect, then return here. This connection is needed to enable JIT."
+            return flow.complete(step) ? "设备连接已就绪。" : "打开 LocalDevVPN，点「连接」，再回到本页；启用 JIT 需要这条连接。"
         case .pairing:
-            if flow.complete(step) { return "Pairing is ready. You normally only do this once." }
-            if OnDevicePairing.isSupported { return "Tap Pair in iDeck, then follow the instructions below. In iOS Settings, the pairing host is named Madeira." }
-            return "On-device pairing needs iOS 27. Import this device’s pairing file through JIT setup."
+            if flow.complete(step) { return "配对已就绪，通常只需做一次。" }
+            if OnDevicePairing.isSupported { return "点「在 iDeck 中配对」，再按下方指引操作；iOS 设置里的配对主机名为 Madeira。" }
+            return "本机配对需要 iOS 27；请通过 JIT 设置导入本机的配对文件。"
         case .jit:
-            return flow.complete(step) ? "JIT is active for this app session." : "Enable JIT, then return to iDeck. Repeat this after fully closing the app."
+            return flow.complete(step) ? "本次 App 会话的 JIT 已激活。" : "启用 JIT 后回到 iDeck；彻底关闭 App 后需重复此操作。"
         }
     }
     private func accept() {
@@ -1040,14 +1040,14 @@ struct IDeckLauncher: View {
                 HStack {
                     Text(step.title).font(.headline)
                     Spacer()
-                    if done { Text("Done").font(.caption).foregroundStyle(.green) }
-                    else if current { Text("Next").font(.caption).foregroundStyle(.tint) }
+                    if done { Text("完成").font(.caption).foregroundStyle(.green) }
+                    else if current { Text("下一步").font(.caption).foregroundStyle(.tint) }
                 }
                 Text(description(step)).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if step == .steam && state.preparing, let progress = state.steam64Progress {
                     if let fraction = progress.fraction { ProgressView(value: fraction) }
-                    Text(state.steam64Committing ? "Verifying Steam64 and saving selection…" : progress.phase.rawValue).font(.caption)
-                    if !state.steam64Committing { Button("Cancel installation") { state.cancelSteam64Setup() }.font(.caption) }
+                    Text(state.steam64Committing ? "正在校验 Steam64 并保存选择…" : progress.phase.rawValue).font(.caption)
+                    if !state.steam64Committing { Button("取消安装") { state.cancelSteam64Setup() }.font(.caption) }
                 }
                 if step == .pairing && (pairing.active || !done) { OnDevicePairingPanel() }
                 if current && !done && !state.repairRequiresRestart && !(step == .pairing && pairing.active) {
@@ -1071,9 +1071,9 @@ struct IDeckLauncher: View {
                 if state.checkingPrerequisites { ProgressView() }
                 Image(systemName: flow.automaticallyReady ? "checkmark.shield.fill" : "shield.lefthalf.filled")
                     .foregroundStyle(flow.automaticallyReady ? Color.green : Color.secondary)
-                Text(state.checkingPrerequisites ? "Checking this device…" : "Automatic device checks").font(.subheadline.weight(.semibold))
+                Text(state.checkingPrerequisites ? "正在检查本机…" : "设备自动检查").font(.subheadline.weight(.semibold))
                 Spacer()
-                Button("Check again") { state.checkPrerequisites() }.font(.caption).disabled(busy)
+                Button("重新检查") { state.checkPrerequisites() }.font(.caption).disabled(busy)
             }
             ForEach(state.prerequisites.filter { [.signing, .addressSpace].contains($0.id) && $0.status == .needsAction }) { row in
                 Text(row.detail).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
@@ -1081,20 +1081,20 @@ struct IDeckLauncher: View {
         }.padding(14).background(.background, in: RoundedRectangle(cornerRadius: 14)).id(0)
     }
     private var advancedOptions: some View {
-        DisclosureGroup("Advanced options", isExpanded: $showAdvanced) {
+        DisclosureGroup("高级选项", isExpanded: $showAdvanced) {
             VStack(alignment: .leading, spacing: 12) {
-                Text(SteamUIExperiment.steam64 ? "Steam 64-bit · experimental" : "Steam 32-bit · legacy").font(.caption).foregroundStyle(.secondary)
-                Button("JIT settings / Import pairing file", action: setupJIT).disabled(busy)
-                Button("Verify / Repair Steam64") { state.installSteam64() }.disabled(!state.canManageEnvironment || busy)
+                Text(SteamUIExperiment.steam64 ? "Steam 64 位 · 实验性" : "Steam 32 位 · 旧版").font(.caption).foregroundStyle(.secondary)
+                Button("JIT 设置 / 导入配对文件", action: setupJIT).disabled(busy)
+                Button("校验 / 修复 Steam64") { state.installSteam64() }.disabled(!state.canManageEnvironment || busy)
                 if state.canRestoreEnvironment {
-                    Button("Return to previous environment") { state.restorePreviousEnvironment() }.disabled(!state.canManageEnvironment || busy)
+                    Button("返回上一环境") { state.restorePreviousEnvironment() }.disabled(!state.canManageEnvironment || busy)
                 }
                 if !SteamUIExperiment.steam64 && state.ready {
-                    Button("Repair legacy Steam32 files") { state.repairSteam() }.disabled(!state.canRepairSteam || busy)
+                    Button("修复旧版 Steam32 文件") { state.repairSteam() }.disabled(!state.canRepairSteam || busy)
                 }
-                Button("Sign in / Change Steam account", action: account).disabled(!launchEnabled)
-                Toggle("Open Big Picture automatically next time", isOn: $state.autoStart)
-                Button("Runtime diagnostics", action: diagnostics).disabled(busy)
+                Button("登录 / 切换 Steam 账号", action: account).disabled(!launchEnabled)
+                Toggle("下次自动打开大屏模式", isOn: $state.autoStart)
+                Button("运行时诊断", action: diagnostics).disabled(busy)
             }.buttonStyle(.bordered).padding(.top, 12)
         }.id(6)
     }
@@ -1106,23 +1106,23 @@ struct IDeckLauncher: View {
                         Image(systemName: "gamecontroller.fill").font(.largeTitle).foregroundStyle(.cyan)
                         VStack(alignment: .leading, spacing: 4) {
                             Text("iDeck").font(.largeTitle.bold())
-                            Text("Your Steam library. On your iPhone.").foregroundStyle(.secondary)
+                            Text("你的 Steam 游戏库，就在 iPhone 上。").foregroundStyle(.secondary)
                         }
                     }
-                    Text("Set up and play").font(.title2.bold())
-                    Text("Follow the highlighted step. iDeck checks the rest automatically.").font(.subheadline).foregroundStyle(.secondary)
+                    Text("完成设置，开始游玩").font(.title2.bold())
+                    Text("按高亮步骤操作，其余项目 iDeck 会自动检查。").font(.subheadline).foregroundStyle(.secondary)
                     automaticChecks
                     VStack(spacing: 0) {
                         ForEach(Array(IDeckSetupStep.allCases.enumerated()), id: \.element.id) { index, step in stepRow(step, number: index + 1) }
                     }
                     if let error = state.error { Text(error).foregroundStyle(.orange).font(.subheadline).fixedSize(horizontal: false, vertical: true) }
                     Button(action: start) {
-                        Label("Launch Steam Big Picture", systemImage: "play.fill").font(.headline).frame(maxWidth: .infinity).padding(12)
+                        Label("启动 Steam 大屏模式", systemImage: "play.fill").font(.headline).frame(maxWidth: .infinity).padding(12)
                     }.buttonStyle(.borderedProminent).disabled(!launchEnabled).id(5)
-                    Text("Sign in inside Steam when it opens. A controller, direct touch and the floating menu are available after launch.")
+                    Text("Steam 打开后在其中登录；启动后可用手柄、直接触屏与悬浮菜单。")
                         .font(.caption).foregroundStyle(.secondary)
                     advancedOptions
-                    Text("Powered by Madeira · Genuine Windows Steam · Experimental compatibility")
+                    Text("由 Madeira 驱动 · 正版 Windows 版 Steam · 实验性兼容")
                         .font(.caption).foregroundStyle(.secondary)
                 }.padding(24).padding(.bottom, 48).frame(maxWidth: 660).frame(maxWidth: .infinity)
             }.background(Color(.systemGroupedBackground))
@@ -1160,7 +1160,7 @@ struct IDeckHUD: View {
     @State private var drag = CGSize.zero
     @AppStorage("iDeckHUDx") private var savedX = -1.0
     @AppStorage("iDeckHUDy") private var savedY = -1.0
-    private let labels=["Keyboard","Virtual controller","Arrange controls","Steam menu","Exit game → Steam","Auto-start","Settings","Done"]
+    private let labels=["Keyboard","Virtual controller","Arrange controls","Steam menu","Exit game → Steam","Auto-start","Settings","完成"]
     private func keyboard() { state.menu=false;MetalBackedView.toggleKeyboard() }
     private func activate() {
         switch selection {
@@ -1185,7 +1185,7 @@ struct IDeckHUD: View {
                     ScrollViewReader { reader in
                         ScrollView {
                             VStack(alignment:.leading,spacing:14) {
-                                HStack { Text("iDeck").font(.title2.bold());Spacer();Button("Done") { state.menu=false } }
+                                HStack { Text("iDeck").font(.title2.bold());Spacer();Button("完成") { state.menu=false } }
                                 ForEach(Array(labels.enumerated()),id:\.offset) { index,label in
                                     Button {
                                         selection=index;activate()
@@ -1201,7 +1201,7 @@ struct IDeckHUD: View {
                                 if let message=state.controlStatus { Text(message).font(.caption).foregroundStyle(.secondary) }
                                 if let notice=state.runtimeNotice {
                                     VStack(alignment:.leading,spacing:5) {
-                                        Label("Runtime diagnostics",systemImage:"info.circle").font(.caption.bold())
+                                        Label("运行时诊断",systemImage:"info.circle").font(.caption.bold())
                                         Text(notice).font(.caption).foregroundStyle(.secondary)
                                     }.accessibilityElement(children:.combine)
                                 }

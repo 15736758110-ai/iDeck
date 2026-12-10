@@ -14,9 +14,9 @@ enum JITMethod: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .automatic: return "Automatic"
+        case .automatic: return "自动"
         case .stikDebug: return "StikDebug"
-        case .builtIn: return "Built-in StikJIT"
+        case .builtIn: return "内置 StikJIT"
         }
     }
 }
@@ -136,8 +136,8 @@ final class JITCoordinator: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .setupRequired(let message): return message
-            case .pairingMissing: return "Pair this device or import its pairing file first."
-            case .scriptMissing: return "Madeira's JIT script is missing from this installation. Reinstall Madeira."
+            case .pairingMissing: return "请先配对本机，或导入配对文件。"
+            case .scriptMissing: return "本次安装缺少 Madeira 的 JIT 脚本，请重新安装 Madeira。"
             }
         }
     }
@@ -166,9 +166,9 @@ final class JITCoordinator: ObservableObject {
         var message: String {
             switch self {
             case .vpn:
-                return "Madeira couldn't reach this device. Connect LocalDevVPN, then try again."
+                return "Madeira 无法连接本机；请连接 LocalDevVPN 后重试。"
             case .pairing:
-                return "This device closed the connection, which usually means it no longer accepts Madeira's pairing. Pair again, and check that LocalDevVPN is connected."
+                return "本机已断开连接，通常表示它不再接受 Madeira 的配对；请重新配对，并确认 LocalDevVPN 已连接。"
             }
         }
     }
@@ -202,8 +202,8 @@ final class JITCoordinator: ObservableObject {
 
     var automaticDescription: String {
         StikJITHelper.isAvailable
-            ? "StikDebug is installed, so Madeira will open it directly."
-            : "StikDebug was not detected, so Madeira will use its built-in helper."
+            ? "已安装 StikDebug，Madeira 会直接打开它。"
+            : "未检测到 StikDebug，Madeira 将使用内置助手。"
     }
 
     func refreshPairingStatus() {
@@ -527,7 +527,7 @@ enum LocalDevVPN {
             }
         }
         if JITNetworkShortcut.shared.enabled {
-            Button("Connect with \(JITNetworkShortcut.name)") {
+            Button("通过 \(JITNetworkShortcut.name) 连接") {
                 dismiss()
                 if let retry { retry() } else { JITCoordinator.shared.connectWithShortcut() }
             }
@@ -544,7 +544,7 @@ struct JITSettingsSection: View {
 
     var body: some View {
         Section {
-            Picker("JIT method", selection: $coordinator.method) {
+            Picker("JIT 方式", selection: $coordinator.method) {
                 ForEach(JITMethod.allCases) { method in
                     Text(method.title).tag(method)
                 }
@@ -552,13 +552,13 @@ struct JITSettingsSection: View {
             Button {
                 coordinator.showSetup = true
             } label: {
-                Label("JIT setup", systemImage: "bolt.badge.clock")
+                Label("JIT 设置", systemImage: "bolt.badge.clock")
             }
             if onboarding.available {
                 Button {
                     onboarding.rerun()
                 } label: {
-                    Label("Run setup again", systemImage: "wand.and.stars")
+                    Label("重新运行设置", systemImage: "wand.and.stars")
                 }
             }
             if coordinator.method == .automatic {
@@ -567,16 +567,16 @@ struct JITSettingsSection: View {
             }
             if JITShortcutFile.supported, let url = JITShortcutFile.url {
                 ShareLink(item: url) {
-                    Label("Add or update the \(JITNetworkShortcut.name) shortcut", systemImage: "square.and.arrow.up")
+                    Label("添加或更新 \(JITNetworkShortcut.name) 快捷指令", systemImage: "square.and.arrow.up")
                 }
-                Text("Choose Shortcuts in the share sheet and replace the existing Madeira JIT shortcut. Keep its name unchanged.")
+                Text("在分享菜单里选「快捷指令」，并替换现有的 Madeira JIT 快捷指令；名称不要改。")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Toggle("\(JITNetworkShortcut.name) shortcut", isOn: $shortcut.enabled)
+            Toggle("\(JITNetworkShortcut.name) 快捷指令", isOn: $shortcut.enabled)
         } header: {
             Text("JIT")
         } footer: {
-            Text("When LocalDevVPN can't reach this device, Enable JIT runs your \(JITNetworkShortcut.name) shortcut: it turns Cellular Data off when there's no Wi-Fi and connects LocalDevVPN, then puts both back once the game has started. Each run opens Shortcuts for a moment.")
+            Text("当 LocalDevVPN 无法连接本机时，「启用 JIT」会运行你的 \(JITNetworkShortcut.name) 快捷指令：在没有 Wi-Fi 时关闭蜂窝数据并连接 LocalDevVPN，游戏启动后把两者恢复。每次运行会短暂打开「快捷指令」。")
         }
     }
 }
@@ -589,9 +589,9 @@ struct JITSetupView: View {
 
     private var pairingLabel: String {
         switch coordinator.pairingSource {
-        case .onDevice: return "Paired in Madeira"
-        case .imported: return "File imported"
-        case nil: return "Not set up"
+        case .onDevice: return "已在 Madeira 中配对"
+        case .imported: return "文件已导入"
+        case nil: return "未配置"
         }
     }
 
@@ -613,9 +613,9 @@ struct JITSetupView: View {
                     LabeledContent("Built-in helper",
                                    value: MadeiraBuiltInJIT.isAvailable ? "Available" : "Unavailable")
                 } header: {
-                    Text("JIT method")
+                    Text("JIT 方式")
                 } footer: {
-                    Text("Automatic uses StikDebug when it is installed. Madeira does not silently change methods after a failure.")
+                    Text("自动模式在已安装 StikDebug 时使用它；失败后 Madeira 不会自行切换方式。")
                 }
 
                 if coordinator.method != .stikDebug {
@@ -633,7 +633,7 @@ struct JITSetupView: View {
                              destination: URL(string: "https://github.com/StikDebug/StikDebug-Guide/blob/main/pairing_file.md")!)
                         Button(LocalDevVPN.actionTitle) { LocalDevVPN.open() }
                     } header: {
-                        Text("Built-in StikJIT")
+                        Text("内置 StikJIT")
                     } footer: {
                         Text(OnDevicePairing.isSupported
                              ? "Pair in Madeira or import a pairing file made on a computer, connect LocalDevVPN, then check setup. The pairing file is kept in this device's Keychain."
@@ -641,24 +641,24 @@ struct JITSetupView: View {
                     }
 
                     Section {
-                        Button("Check setup") { coordinator.prepareBuiltIn() }
+                        Button("检查设置") { coordinator.prepareBuiltIn() }
                             .disabled(coordinator.busy || !coordinator.pairingImported)
                         Button("Enable JIT") { coordinator.enableBuiltIn() }
                             .disabled(coordinator.busy || !coordinator.pairingImported)
-                        Button("Reset Developer Disk Image", role: .destructive) {
+                        Button("重置开发者磁盘镜像", role: .destructive) {
                             coordinator.resetDDI()
                         }.disabled(coordinator.busy)
                     }
                 } else {
                     Section {
                         if StikJITHelper.isAvailable {
-                            Button("Enable JIT with StikDebug") { coordinator.enable() { _ in } }
+                            Button("用 StikDebug 启用 JIT") { coordinator.enable() { _ in } }
                         } else {
                             Link("Install StikDebug",
                                  destination: URL(string: "https://github.com/StikDebug/StikDebug/releases/latest")!)
                         }
                     } footer: {
-                        Text("StikDebug needs a pairing file and an active LocalDevVPN connection. Madeira sends its own script automatically.")
+                        Text("StikDebug 需要配对文件和有效的 LocalDevVPN 连接；Madeira 会自动带上自己的脚本。")
                     }
                 }
 
@@ -680,7 +680,7 @@ struct JITSetupView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { coordinator.showSetup = false; dismiss() }
+                    Button("完成") { coordinator.showSetup = false; dismiss() }
                 }
             }
         }
