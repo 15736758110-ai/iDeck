@@ -87,8 +87,14 @@ jobs:
           mkdir -p srcx && tar xzf source.tar.gz -C srcx 'components/FEX*'
           for c in srcx/components/FEX*.tar.gz; do
             n=$(basename "$c"); n=${n%.tar.gz}; n=${n%-*}
-            dest=$(printf '%s' "$n" | sed 's/--/\//g')
-            mkdir -p "$dest" && tar xzf "$c" -C "$dest"
+            dest=$(printf '%s' "$n" | sed 's|--|/|g')
+            tmpd=$(mktemp -d)
+            tar xzf "$c" -C "$tmpd"
+            top=$(ls "$tmpd" | head -1)
+            mkdir -p "$(dirname "$dest")"
+            rm -rf "$dest"
+            mv "$tmpd/$top" "$dest"
+            rm -rf "$tmpd"
           done
           ls -la FEX/FEXCore/Config/Config.h
           bash build/stage-licenses.sh
