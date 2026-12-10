@@ -8,7 +8,7 @@ on:
     branches: [ main ]
     paths:
       - '.github/workflows/macos-build.yml'
-      - 'app/Madeira/**'
+      - 'app/**'
 
 env:
   MADEIRA_BUNDLE_IDENTIFIER: com.kuschqin.madeira.steamui
@@ -16,8 +16,8 @@ env:
 
 jobs:
   build:
-    # 免费集群上 Intel 镜像通常无需排队；若标签不可用则回退 macos-15。
-    runs-on: macos-15-intel
+    # 需要 Xcode 26（StikJIT.xcframework 由 Swift 6.4 编译，部署目标 iOS 26）。
+    runs-on: macos-26
     timeout-minutes: 360
 
     steps:
@@ -26,6 +26,14 @@ jobs:
         with:
           submodules: false
           persist-credentials: false
+
+      - name: Select newest Xcode
+        run: |
+          set +e
+          latest=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          echo "latest=$latest"
+          [ -n "$latest" ] && sudo xcode-select -s "$latest/Contents/Developer"
+          xcodebuild -version
 
       - name: Environment probe
         run: |
