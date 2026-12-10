@@ -1370,7 +1370,8 @@ struct ContentView: View {
             .onChange(of: ideck.running, initial: true) { _, running in
                 if IDeckState.enabled {
                     logStore.setDisplayActive(!running)
-                    logStore.log("[steam-ui-render] log-list-hidden=\(running ? 1 : 0); raw capture retained")
+                    let hidden: Int = running ? 1 : 0
+                    logStore.log("[steam-ui-render] log-list-hidden=\(hidden); raw capture retained")
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
