@@ -95,7 +95,7 @@ jobs:
             cp -a "$tmpd/$top/." "$dest/"
             rm -rf "$tmpd"
           done
-          ls -la FEX/FEXCore/Config/Config.h
+          ls -la FEX/FEXCore/include/FEXCore/Config/Config.h
           bash build/stage-licenses.sh
           echo "== staged =="; ls app/Madeira/*.a | wc -l; ls app/Madeira/x86_64-vcruntime | wc -l
           ls -la app/Frameworks/StikJIT.xcframework/ios-arm64/StikJIT.framework/StikJIT app/Madeira/prefix-template.tar.gz
