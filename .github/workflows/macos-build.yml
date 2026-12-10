@@ -65,10 +65,13 @@ jobs:
              libraries/libhogweed.a libraries/libnettle.a libraries/libgmp.a libraries/libavformat.a \
              libraries/libavcodec.a libraries/libswresample.a libraries/libavutil.a app/Madeira/
           unzip -oq iDeck.ipa 'Payload/Madeira.app/Frameworks/StikJIT.framework/StikJIT' \
-                    'Payload/Madeira.app/prefix-template.tar.gz' -d ipax
+                    'Payload/Madeira.app/prefix-template.tar.gz' \
+                    'Payload/Madeira.app/aarch64-windows/*' 'Payload/Madeira.app/i386-windows/*' -d ipax
           cp ipax/Payload/Madeira.app/Frameworks/StikJIT.framework/StikJIT \
              app/Frameworks/StikJIT.xcframework/ios-arm64/StikJIT.framework/StikJIT
           cp ipax/Payload/Madeira.app/prefix-template.tar.gz app/Madeira/prefix-template.tar.gz
+          cp -R ipax/Payload/Madeira.app/aarch64-windows app/Madeira/
+          cp -R ipax/Payload/Madeira.app/i386-windows app/Madeira/
           tar xJf llvm-mingw.tar.xz -C toolchains
           brew install --quiet p7zip >/dev/null 2>&1 || true
           7z x -y -ovcr vc_redist.x64.exe >/dev/null 2>&1 || true
