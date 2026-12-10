@@ -3921,11 +3921,11 @@ struct RuntimeMemorySyncSettings: View {
 
     var body: some View {
         Section {
-            mbPicker("JIT pool", key: "pool", value: $poolMB, choices: Self.poolChoices,
+            mbPicker("JIT 池", key: "pool", value: $poolMB, choices: Self.poolChoices,
                      zero: "Default (896 MB)", label: { "\($0) MB" })
-            mbPicker("Video memory", key: "vram-mb", value: $vramMB, choices: Self.vramChoices,
+            mbPicker("显存", key: "vram-mb", value: $vramMB, choices: Self.vramChoices,
                      zero: "Automatic", label: Self.gb)
-            mbPicker("Swap tier", key: "swap-mb", value: $swapMB, choices: Self.swapChoices,
+            mbPicker("交换层级", key: "swap-mb", value: $swapMB, choices: Self.swapChoices,
                      zero: "Off", label: Self.gb)
             Picker("交换覆盖", selection: Binding(get: { coverage }, set: { mode in
                 coverage = mode; changed = true

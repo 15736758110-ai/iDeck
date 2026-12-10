@@ -599,7 +599,7 @@ struct JITSetupView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Method", selection: $coordinator.method) {
+                    Picker("方式", selection: $coordinator.method) {
                         ForEach(JITMethod.allCases) { method in
                             Text(method.title).tag(method)
                         }
@@ -628,7 +628,7 @@ struct JITSetupView: View {
                             .disabled(pairing.active)
                             OnDevicePairingPanel()
                         }
-                        Button("Import pairing file") { importing = true }
+                        Button("导入配对文件") { importing = true }
                         Link("How to create a pairing file",
                              destination: URL(string: "https://github.com/StikDebug/StikDebug-Guide/blob/main/pairing_file.md")!)
                         Button(LocalDevVPN.actionTitle) { LocalDevVPN.open() }
@@ -643,7 +643,7 @@ struct JITSetupView: View {
                     Section {
                         Button("检查设置") { coordinator.prepareBuiltIn() }
                             .disabled(coordinator.busy || !coordinator.pairingImported)
-                        Button("Enable JIT") { coordinator.enableBuiltIn() }
+                        Button("启用 JIT") { coordinator.enableBuiltIn() }
                             .disabled(coordinator.busy || !coordinator.pairingImported)
                         Button("重置开发者磁盘镜像", role: .destructive) {
                             coordinator.resetDDI()
@@ -676,7 +676,7 @@ struct JITSetupView: View {
                     Section { LabeledContent("TXM/SPTM", value: txm ? "Present" : "Not present") }
                 }
             }
-            .navigationTitle("JIT setup")
+            .navigationTitle("JIT 设置")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

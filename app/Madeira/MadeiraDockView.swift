@@ -271,7 +271,7 @@ struct DockInstallRequestRows: View {
         }
         .confirmationDialog("Record \(name)'s one-time installs as done?", isPresented: $confirmRecord, titleVisibility: .visible) {
             Button("标记为已完成") { dock.setInstallRequest(appID, .record) }
-            Button("Cancel", role: .cancel) { }
+            Button("取消", role: .cancel) { }
         } message: {
             Text("适用于已经完成工作却始终没有退出的安装程序，Madeira 因此没看到它结束。下次启动时，游戏自带的安装脚本程序会被标记为已完成（如同正常跑完），不再重复执行。不会安装或删除任何内容。")
         }
@@ -279,7 +279,7 @@ struct DockInstallRequestRows: View {
         .confirmationDialog("Reset \(name)'s one-time installs?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("下次启动时重置", role: .destructive) { dock.setInstallRequest(appID, .reset) }
             Button("重置并退出 Rockstar 登录", role: .destructive) { dock.setInstallRequest(appID, .resetSignOut) }
-            Button("Cancel", role: .cancel) { }
+            Button("取消", role: .cancel) { }
         } message: {
             Text("下次启动时，Madeira 会移除一次性安装写入 Wine 的内容：Rockstar Games Launcher、Social Club、Visual C++ 2015-2022 运行库（x86 与 x64）以及 Vulkan 运行时。该次启动只重新运行安装程序，如同新设备；之后请重启 Madeira 再启动游戏。共用这些安装项的游戏（GTA V、荒野大镖客 2）下次启动时也会重新安装。游戏文件与存档保留；被移除的内容都保存在 Madeira 文稿中的 madeira-reset-backup 文件夹。退出登录也会移除 Rockstar 登录。")
         }

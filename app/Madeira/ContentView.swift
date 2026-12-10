@@ -2178,7 +2178,7 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.pink)
 
-                Button("x64 DX11 cube") {
+                Button("x64 DX11 立方体") {
                     setenv("MADEIRA_EXE", "cube-x64.exe", 1)
                     unsetenv("MADEIRA_ARGS")
                     runWineFullSequence()
@@ -2220,7 +2220,7 @@ struct ContentView: View {
                 // and the game is too unstable to serve as a measuring tool.
                 // Each clock is checked separately so a partial failure names
                 // itself: QPC passing alone is the shared-page signature.
-                Button("x64 clock test") {
+                Button("x64 时钟测试") {
                     setenv("MADEIRA_EXE", "clocktest-x64.exe", 1)
                     unsetenv("MADEIRA_ARGS")
                     unsetenv("MADEIRA_DESKTOP")
@@ -2233,7 +2233,7 @@ struct ContentView: View {
                 // live in (GetLastError, QPC, SetEvent, critical sections, heap,
                 // event ping-pong, contended sections). Results in the log and in
                 // C:\calltest.txt.
-                Button("x64 call cost") {
+                Button("x64 调用开销") {
                     setenv("MADEIRA_EXE", "calltest-x64.exe", 1)
                     unsetenv("MADEIRA_ARGS")
                     unsetenv("MADEIRA_DESKTOP")
@@ -2242,7 +2242,7 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.teal)
 
-                Button("arm64 DX11 cube") {
+                Button("arm64 DX11 立方体") {
                     runTriangleTest()
                 }
                 .buttonStyle(.borderedProminent)

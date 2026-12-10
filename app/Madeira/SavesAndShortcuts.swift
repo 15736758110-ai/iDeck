@@ -326,18 +326,18 @@ struct SavesSection: View {
                 }
             } label: {
                 HStack {
-                    Label("Back up saves", systemImage: "externaldrive.badge.icloud")
+                    Label("备份存档", systemImage: "externaldrive.badge.icloud")
                     if busy { Spacer(); ProgressView() }
                 }
             }
             .disabled(busy)
             Button { importing = true } label: {
-                Label("Restore saves from a backup…", systemImage: "arrow.uturn.backward.circle")
+                Label("从备份还原存档…", systemImage: "arrow.uturn.backward.circle")
             }
             .disabled(busy)
             if let m = message { Text(m).font(.caption).foregroundStyle(.secondary) }
         } header: {
-            Text("Saves")
+            Text("存档")
         } footer: {
             Text("A backup is one zip of every Windows user's Documents, Saved Games and AppData (caches left out), "
                  + "to keep in Files or iCloud Drive. Restoring puts those files back and overwrites saves with "
@@ -358,7 +358,7 @@ struct SavesSection: View {
         .confirmationDialog("Restore saves from \(pendingRestore?.lastPathComponent ?? "the backup")?",
                             isPresented: Binding(get: { pendingRestore != nil }, set: { if !$0 { pendingRestore = nil } }),
                             titleVisibility: .visible) {
-            Button("Restore", role: .destructive) {
+            Button("还原", role: .destructive) {
                 guard let url = pendingRestore else { return }
                 pendingRestore = nil
                 busy = true

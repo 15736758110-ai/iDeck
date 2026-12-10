@@ -1197,7 +1197,7 @@ struct IDeckHUD: View {
                                             .background(selection==index ? Color.cyan.opacity(0.18):Color.clear,in:RoundedRectangle(cornerRadius:8))
                                     }.id(index).disabled((3...4).contains(index) && (!state.controlReady || state.controlBusy))
                                 }
-                                if !state.controlReady { Text("Connecting Steam controls…").font(.caption) }
+                                if !state.controlReady { Text("正在连接 Steam 控件…").font(.caption) }
                                 if let message=state.controlStatus { Text(message).font(.caption).foregroundStyle(.secondary) }
                                 if let notice=state.runtimeNotice {
                                     VStack(alignment:.leading,spacing:5) {
@@ -1215,7 +1215,7 @@ struct IDeckHUD: View {
                     Button { state.menu=true } label: {
                         Image(systemName:"line.3.horizontal").font(.title3.bold()).frame(width:48,height:48)
                     }.buttonStyle(.plain).background(.regularMaterial,in:Circle())
-                        .accessibilityLabel("iDeck options — drag to move")
+                        .accessibilityLabel("iDeck 选项 — 拖动可移动")
                         .onGeometryChange(for:CGRect.self) { $0.frame(in:.global) } action: { state.menuRect=$0 }
                         .highPriorityGesture(DragGesture(minimumDistance:8).onChanged { value in
                             if dragBase==nil { dragBase=resting };drag=value.translation
@@ -1237,7 +1237,7 @@ struct IDeckHUD: View {
             }
         }
         .confirmationDialog("Exit the running game and return to Steam?",isPresented:$confirmExit,titleVisibility:.visible) {
-            Button("Exit game",role:.destructive) { state.command(.exitGame) }
+            Button("退出游戏",role:.destructive) { state.command(.exitGame) }
         } message: { Text("The game receives a normal close request. Confirm any save prompt inside the game.") }
         .sheet(isPresented:$showSettings) { AllSettingsView() }
         .onReceive(LibraryController.shared.commands) { command in

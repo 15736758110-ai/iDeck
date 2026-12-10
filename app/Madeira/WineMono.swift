@@ -433,7 +433,7 @@ struct WineMonoSettingsSection: View {
             }
             if !WineMonoModel.bundled && !mono.busy {
                 if mono.installed {
-                    Button("Remove Wine Mono", role: .destructive) { confirmRemove = true }
+                    Button("移除 Wine Mono", role: .destructive) { confirmRemove = true }
                 } else {
                     Button { mono.install() } label: {
                         Label(mono.error == nil ? "Download Wine Mono" : "Try again", systemImage: "arrow.down.circle")
@@ -446,7 +446,7 @@ struct WineMonoSettingsSection: View {
             Text("Games built on Microsoft's .NET Framework run on Wine Mono, the Wine project's open-source .NET runtime. Madeira downloads it from WineHQ: about 42 MB, about 130 MB once installed.")
         }
         .confirmationDialog("Remove Wine Mono?", isPresented: $confirmRemove, titleVisibility: .visible) {
-            Button("Remove", role: .destructive) { mono.remove() }
+            Button("移除", role: .destructive) { mono.remove() }
         } message: {
             Text(".NET Framework games will not start until you download it again.")
         }

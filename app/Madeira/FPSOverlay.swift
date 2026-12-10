@@ -186,13 +186,13 @@ struct FPSOverlay: View {
                         .frame(width: 56, alignment: .trailing)
                     Text("|")
                         .foregroundColor(.secondary)
-                    Text("Present:")
+                    Text("当前：")
                         .foregroundColor(.secondary)
                     Text("\(presentCount)")
                         .foregroundColor(.primary)
                     Text("|")
                         .foregroundColor(.secondary)
-                    Text("FPS:")
+                    Text("帧率：")
                         .foregroundColor(.secondary)
                     Text(String(format: "%.1f", fps))
                         .foregroundColor(fpsColor)
@@ -262,7 +262,7 @@ struct FPSOverlay: View {
     /// flashes for a second so a tap is visibly taken.
     @State private var captureFlash = false
     private var capturePill: some View {
-        Text("CAP")
+        Text("大写")
             .foregroundColor(captureFlash ? .black : .cyan)
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
@@ -282,7 +282,7 @@ struct FPSOverlay: View {
     /// budget for gameplay. Turn it off once in game. Green = on.
     @State private var ecoOn = madeira_get_eco() != 0
     private var ecoPill: some View {
-        Text("ECO")
+        Text("节能")
             .foregroundColor(ecoOn ? .black : .green)
             .padding(.horizontal, 5)
             .padding(.vertical, 1)

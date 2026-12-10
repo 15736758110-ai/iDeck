@@ -519,27 +519,27 @@ struct ControlLayoutMenu: View {
                     perform(choice)
                 }
             }
-            Button("Replace", role: .destructive) {
+            Button("替换", role: .destructive) {
                 let choice = pending
                 pending = nil
                 perform(choice)
             }
-            Button("Cancel", role: .cancel) { pending = nil }
+            Button("取消", role: .cancel) { pending = nil }
         } message: {
-            Text("The controls on screen are not saved in a layout.")
+            Text("屏幕上的控件没有保存进布局。")
         }
         .alert("Delete \u{201C}\(confirmDelete?.name ?? "")\u{201D}?", isPresented: shown($confirmDelete)) {
-            Button("Delete", role: .destructive) {
+            Button("删除", role: .destructive) {
                 if let p = confirmDelete, presets.delete(p.id) { didChoose?(false) }
                 confirmDelete = nil
             }
-            Button("Cancel", role: .cancel) { confirmDelete = nil }
+            Button("取消", role: .cancel) { confirmDelete = nil }
         }
     }
 
     private var menu: some View {
         Menu {
-            Section("Controller layout") {
+            Section("手柄布局") {
                 ForEach(presets.available) { p in
                     Button { request(.load(p.id)) } label: {
                         if m.layoutID == p.id { Label(p.name, systemImage: "checkmark") }
@@ -549,7 +549,7 @@ struct ControlLayoutMenu: View {
                 }
             }
             if !presets.readOnly {
-                Button("Create new layout", systemImage: "plus") { request(.create) }
+                Button("新建布局", systemImage: "plus") { request(.create) }
             }
             if let a = presets.active, !ControlPresetStore.isBuiltIn(a.id), !presets.readOnly {
                 Button("Delete \u{201C}\(a.name)\u{201D}", systemImage: "trash", role: .destructive) {
@@ -572,7 +572,7 @@ struct ControlLayoutMenu: View {
                 }
             }
         }
-        .accessibilityLabel("Controller layout")
+        .accessibilityLabel("手柄布局")
     }
 
     private func shown<T>(_ b: Binding<T?>) -> Binding<Bool> {

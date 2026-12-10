@@ -75,7 +75,7 @@ struct AllSettingsView: View {
                     Text("Every other option Madeira reads from madeira.cfg. JIT pool, video memory, the swap tier, the sync engine and eco mode are in Settings › Memory & sync. Most options are read when Madeira starts, so close it from the app switcher after a change. Default leaves the option out of the file. Swipe left on a row to reset it.")
                         .font(.footnote).foregroundStyle(.secondary)
                     if changed {
-                        Text("Restart Madeira (close it from the app switcher) for changes to apply.").font(.footnote).foregroundStyle(.orange)
+                        Text("需要重启 Madeira（从后台关掉再打开）才会生效。").font(.footnote).foregroundStyle(.orange)
                     }
                 }
                 ForEach(ConfigCatalog.categories, id: \.self) { category in
@@ -95,7 +95,7 @@ struct AllSettingsView: View {
                                                                  category: "", note: "", choices: [], sources: []),
                                             value: binding(key))
                         }
-                    } header: { Text("Other entries in madeira.cfg") } footer: {
+                    } header: { Text("madeira.cfg 中的其他项") } footer: {
                         Text("Set in your madeira.cfg but not read by name in Madeira's code, for example FEX options passed as env.FEX_*.")
                     }
                 }
@@ -104,21 +104,21 @@ struct AllSettingsView: View {
                         .textInputAutocapitalization(.never).autocorrectionDisabled().font(.body.monospaced())
                     TextField("value", text: $newValue)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().font(.body.monospaced())
-                    Button("Add to madeira.cfg") {
+                    Button("添加到 madeira.cfg") {
                         let k = newKey.trimmingCharacters(in: .whitespaces)
                         guard !k.isEmpty, !k.contains("="), !k.hasPrefix("#") else { return }
                         binding(k).wrappedValue = newValue
                         newKey = ""; newValue = ""
                     }
                     .disabled(newKey.trimmingCharacters(in: .whitespaces).isEmpty)
-                } header: { Text("Add an entry") } footer: {
-                    Text("For anything not listed, such as env.FEX_TSOENABLED = 1.")
+                } header: { Text("添加一项") } footer: {
+                    Text("未列出的项，例如 env.FEX_TSOENABLED = 1。")
                 }
             }
             .searchable(text: $search, prompt: "Search options")
-            .navigationTitle("All settings")
+            .navigationTitle("全部设置")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } }
             .onAppear { values = MadeiraConfig.all() }
         }
     }
@@ -140,12 +140,12 @@ struct ConfigOptionRow: View {
             HStack(spacing: 8) {
                 if !option.title.isEmpty { Text(option.key).font(.caption2.monospaced()) }
                 if !option.defaultValue.isEmpty { Text("default \(option.defaultValue)").font(.caption2) }
-                if value != nil { Text("set").font(.caption2.weight(.semibold)).foregroundStyle(.tint) }
+                if value != nil { Text("设置").font(.caption2.weight(.semibold)).foregroundStyle(.tint) }
             }
             .foregroundStyle(.secondary)
         }
         .swipeActions {
-            if value != nil { Button("Reset", role: .destructive) { value = nil; draft = "" } }
+            if value != nil { Button("重置", role: .destructive) { value = nil; draft = "" } }
         }
     }
 
@@ -153,9 +153,9 @@ struct ConfigOptionRow: View {
         switch option.kind {
         case .bool:
             Picker(option.displayTitle, selection: Binding(get: { value ?? "" }, set: { value = $0.isEmpty ? nil : $0 })) {
-                Text("Default").tag("")
+                Text("默认").tag("")
                 Text("On").tag("1")
-                Text("Off").tag("0")
+                Text("关").tag("0")
                 if let v = value, !["1", "0"].contains(v) { Text(v).tag(v) }
             }
         case .choice:
