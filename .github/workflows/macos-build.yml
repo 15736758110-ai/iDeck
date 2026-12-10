@@ -88,6 +88,15 @@ jobs:
           for c in srcx/components/FEX*.tar.gz; do
             tar xzf "$c" -C .
           done
+          B=FEX/build-ios
+          mkdir -p $B/include/FEXCore/Config $B/include/FEXCore/IR $B/generated/Config
+          sed -e 's|@CMAKE_INSTALL_FULL_LIBDIR@|/usr/local/lib|g' -e 's|@CMAKE_INSTALL_PREFIX@|/usr/local|g' \
+              FEX/FEXCore/Source/Interface/Config/Config.json.in > $B/generated/Config/Config.json
+          python3 FEX/FEXCore/Scripts/config_generator.py $B/generated/Config/Config.json \
+              $B/include/FEXCore/Config/ConfigValues.inl $B/generated/FEX.1 \
+              $B/include/FEXCore/Config/ConfigOptions.inl
+          python3 FEX/FEXCore/Scripts/json_ir_generator.py FEX/FEXCore/Source/Interface/IR/IR.json \
+              $B/include/FEXCore/IR/IRDefines.inc $B/include/FEXCore/IR/IRDefines_Dispatch.inc
           ls -la FEX/FEXCore/include/FEXCore/Config/Config.h FEX/External/fmt/include/fmt/format.h
           bash build/stage-licenses.sh
           echo "== staged =="; ls app/Madeira/*.a | wc -l; ls app/Madeira/x86_64-vcruntime | wc -l
