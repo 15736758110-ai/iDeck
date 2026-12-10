@@ -959,7 +959,7 @@ struct SteamGameSheet: View {
             }
         } else if item.owned != nil {
             Button { steam.install(appID) } label: {
-                steamActionLabel(partial ? "Resume download" : "Install", symbol: "arrow.down.circle.fill")
+                steamActionLabel(partial ? "继续下载" : "安装", symbol: "arrow.down.circle.fill")
             }.buttonStyle(.borderedProminent).disabled(!steam.signedIn)
         }
     }
