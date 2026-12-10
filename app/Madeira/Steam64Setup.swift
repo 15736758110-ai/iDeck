@@ -71,7 +71,9 @@ enum Steam64Profile {
     struct Receipt: Codable { let before: Data?; let after: Data; let schema: Int }
     // Necessary address-range test only. Native constructor still must acquire every
     // disjoint, backed hold on next app launch; this does not promise free capacity.
-    static func eligible(mapEnd: UInt64?) -> Bool { (mapEnd ?? 0) >= 0x8000000000 }
+    /// Steam64 的预留槽落在 0x7100000000～0x8000000000，因此地址上限必须到这个值。
+    static let requiredMapEnd: UInt64 = 0x8000000000
+    static func eligible(mapEnd: UInt64?) -> Bool { (mapEnd ?? 0) >= requiredMapEnd }
     static let settings: [String: String] = {
         var result = ["steam-runtime": "steam64", "pool": "704", "pool-low": "1", "pool-low-margin": "256", "pool-mid": "1", "pool-split": "1",
             "env.MADEIRA_EXPERIMENTAL_STEAM_UI": "1", "env.MADEIRA_EXPERIMENTAL_BIG_PICTURE": "1", "env.MADEIRA_GDI_SHARED_SECTION": "1",

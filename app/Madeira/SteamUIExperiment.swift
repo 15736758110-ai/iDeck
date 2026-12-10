@@ -741,14 +741,34 @@ import UIKit
     }
     func cancelSteam64Setup() { if !steam64Committing { steam64Task?.cancel() } }
     func installSteam64() {
-        guard Self.enabled, canManageEnvironment, let documents = MadeiraConfig.documents, let config = MadeiraConfig.url else { return }
+        // 以前这里静默 return，按钮点了像没反应；现在把每个拒绝原因显示出来。
+        guard Self.enabled else {
+            self.error = "Steam 界面实验开关没有打开（env.MADEIRA_EXPERIMENTAL_STEAM_UI），所以按钮不会执行。"
+            return
+        }
+        guard canManageEnvironment else {
+            self.error = "还有 Wine 会话或 JIT 池没释放（或正在检查前置项），先彻底关闭 iDeck 再重开，然后再点安装。"
+            return
+        }
+        guard let documents = MadeiraConfig.documents, let config = MadeiraConfig.url else {
+            self.error = "读不到本机 Documents 目录，无法写入 Steam64 环境。"
+            return
+        }
         preparing = true; self.error = nil
         let target = documents.appendingPathComponent("wine-steam64")
         let mapEnd = IDeckAddressSpace.current()?.mapEnd
         steam64Task = Task { @MainActor in
             defer { preparing = false; steam64Task = nil; steam64Committing = false; checkPrerequisites() }
             do {
-                guard Steam64Profile.eligible(mapEnd: mapEnd) else { throw Steam64SetupError.unsupported }
+                if !Steam64Profile.eligible(mapEnd: mapEnd) {
+                    // Steam64 的预留槽落在 0x7100000000～0x8000000000（约 452–512 GiB），
+                    // 普通 iOS 进程的地址上限只有约 63 GiB，改任何余量都到不了。
+                    let have = Double(mapEnd ?? 0) / 1073741824.0
+                    let need = Double(Steam64Profile.requiredMapEnd) / 1073741824.0
+                    self.error = String(format: "本机地址上限约 %.0f GiB，Steam64 的预留要 %.0f GiB。这不是磁盘或内存不够，普通签名拿不到这段地址；只有苹果「扩展虚拟寻址」授权才行。可以先切回 32 位旧版环境。", have, need)
+                    steam64Progress = nil
+                    return
+                }
                 // Check all open components before seeding or downloading anything.
                 try await Task.detached { try Steam64Components.validateRuntime(); try Steam64Components.validateBundle() }.value
                 let previous = try Steam64Profile.read(config)
@@ -785,6 +805,18 @@ import UIKit
             } catch { self.error = error.localizedDescription; steam64Progress = nil }
         }
     }
+    /// 允许切回 32 位旧版：删掉 steam-runtime 选择，必要时回滚 Steam64 的配置收据。
+    func switchToLegacyEnvironment() {
+        guard canManageEnvironment, let config = MadeiraConfig.url else {
+            self.error = "还有会话在跑，先彻底关闭 iDeck 再切换环境。"
+            return
+        }
+        if MadeiraConfig.get("steam-runtime") != nil { _ = MadeiraConfig.set("steam-runtime", nil) }
+        if canRestoreEnvironment { try? Steam64Profile.restore(config: config) }
+        autoStart = false; repairRequiresRestart = true; ready = false
+        self.error = "已切回 32 位旧版环境。请彻底关闭并重开 iDeck，再装 Steam 32 位客户端。"
+    }
+
     func restorePreviousEnvironment() {
         guard canManageEnvironment, let config = MadeiraConfig.url else { return }
         do {
@@ -1051,6 +1083,9 @@ struct IDeckLauncher: View {
                     else if current { Text("下一步").font(.caption).foregroundStyle(.tint) }
                 }
                 Text(description(step)).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                if current, let error = state.error {
+                    Text(error).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                }
                 if step == .steam && state.preparing, let progress = state.steam64Progress {
                     if let fraction = progress.fraction { ProgressView(value: fraction) }
                     Text(state.steam64Committing ? "正在校验 Steam64 并保存选择…" : progress.phase.rawValue).font(.caption)
@@ -1060,6 +1095,10 @@ struct IDeckLauncher: View {
                 if current && !done && !state.repairRequiresRestart && !(step == .pairing && pairing.active) {
                     Button(actionTitle(step)) { act(step) }
                         .buttonStyle(.borderedProminent).disabled(!canAct(step))
+                    if step == .steam && SteamUIExperiment.steam64 {
+                        Button("切回 32 位旧版环境") { state.switchToLegacyEnvironment() }
+                            .font(.caption).disabled(!canAct(step))
+                    }
                 }
                 if current && step == .jit {
                     if let message = jit.status { Text(message).font(.caption).foregroundStyle(.secondary) }
