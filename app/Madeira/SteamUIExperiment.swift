@@ -779,7 +779,7 @@ import UIKit
                     // 普通 iOS 进程的地址上限只有约 63 GiB，改任何余量都到不了。
                     let have = Double(mapEnd ?? 0) / 1073741824.0
                     let need = Double(Steam64Profile.requiredMapEnd) / 1073741824.0
-                    self.error = String(format: "本机地址上限约 %.0f GiB，Steam64 的预留要 %.0f GiB。这不是磁盘或内存不够，普通签名拿不到这段地址；只有苹果「扩展虚拟寻址」授权才行。可以先切回 32 位旧版环境。", have, need)
+                    self.error = String(format: "本机地址上限约 %.0f GiB，Steam64 的预留要 %.0f GiB。这不是磁盘或内存不够，普通签名拿不到这段地址；只有苹果「扩展虚拟寻址」授权才行。32 位旧版环境不需要这段大地址，普通签名即可运行，可先切回。", have, need)
                     steam64Progress = nil
                     return
                 }
@@ -1109,7 +1109,7 @@ struct IDeckLauncher: View {
                 if current && !done && !state.repairRequiresRestart && !(step == .pairing && pairing.active) {
                     Button(actionTitle(step)) { act(step) }
                         .buttonStyle(.borderedProminent).disabled(!canAct(step))
-                    if step == .steam && SteamUIExperiment.steam64 {
+                    if step == .steam {
                         Button("切回 32 位旧版环境") { state.switchToLegacyEnvironment() }
                             .font(.caption).disabled(!canAct(step))
                     }
